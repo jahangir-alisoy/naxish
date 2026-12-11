@@ -36,16 +36,4 @@ public class ApiException extends RuntimeException {
     public static ApiException notFound() {
         return of(ErrorCode.NOT_FOUND);
     }
-
-    public Object[] arguments() {
-        return arguments;
-    }
-
-    public List<FieldViolation> violations() {
-        return violations;
-    }
-
-    public Map<String, Object> properties() {
-        return properties;
-    }
 }

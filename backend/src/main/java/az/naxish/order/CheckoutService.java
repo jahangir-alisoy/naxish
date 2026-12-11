@@ -70,11 +70,11 @@ public class CheckoutService {
     public QuoteDto quote(Viewer viewer, long pointsToRedeem) {
         Draft draft = draft(viewer, pointsToRedeem);
         List<QuoteDto.Line> lines = draft.lines().stream()
-                .map(line -> new QuoteDto.Line(line.snapshot().id(), line.snapshot().title().in(viewer.locale()), line.quantity(),
-                        MoneyDto.of(line.snapshot().sellingPrice()), MoneyDto.of(line.lineTotal())))
+                .map(line -> new QuoteDto.Line(line.snapshot().id(), line.snapshot().title().in(viewer.locale()), line.snapshot().imagePath(),
+                        line.quantity(), MoneyDto.of(line.snapshot().sellingPrice()), MoneyDto.of(line.lineTotal())))
                 .toList();
         return new QuoteDto(lines, MoneyDto.of(draft.subtotal()), draft.pointsToRedeem(), MoneyDto.of(draft.pointsDiscount()),
-                MoneyDto.of(draft.total()), draft.pointsToEarn(), draft.options(), paymentProvider.mode());
+                MoneyDto.of(draft.total()), draft.pointsToEarn(), draft.options());
     }
 
     @Transactional
@@ -170,27 +170,26 @@ public class CheckoutService {
         }
         subtotal = Amounts.scale(subtotal);
         LoyaltySettings loyalty = context.loyalty();
-        boolean redemptionAllowed = viewer.has(MembershipFeature.POINTS_REDEMPTION);
-        long available = viewer.isAuthenticated() ? points.availablePoints(viewer.userId()) : 0;
-        BigDecimal maxDiscount = Amounts.percentOf(subtotal, loyalty.maxPointsDiscountPercent());
-        long maxByDiscount = loyalty.pointValueAzn().signum() == 0 ? 0
-                : maxDiscount.divide(loyalty.pointValueAzn(), 0, RoundingMode.FLOOR).longValue();
-        long maxRedeemable = redemptionAllowed ? floorToStep(Math.min(Math.max(available, 0), maxByDiscount), loyalty.redemptionStepPoints()) : 0;
-        if (maxRedeemable < loyalty.minRedeemPoints()) {
-            maxRedeemable = 0;
-        }
+        BigDecimal pointValue = loyalty.pointValueAzn();
+        boolean redemptionAllowed = viewer.has(MembershipFeature.POINTS_REDEMPTION) && pointValue.signum() > 0;
+        long available = viewer.isAuthenticated() ? Math.max(points.availablePoints(viewer.userId()), 0) : 0;
+        long fullCover = pointValue.signum() == 0 ? 0 : subtotal.divide(pointValue, 0, RoundingMode.CEILING).longValue();
+        BigDecimal partialSpace = subtotal.subtract(context.pricing().minPaymentAmount());
+        long maxPartial = pointValue.signum() == 0 || partialSpace.signum() <= 0 ? 0
+                : partialSpace.divide(pointValue, 0, RoundingMode.FLOOR).longValue();
+        long maxRedeemable = !redemptionAllowed ? 0 : available >= fullCover ? fullCover : Math.min(available, maxPartial);
         if (pointsToRedeem > 0) {
             if (!redemptionAllowed) {
                 throw ApiException.of(ErrorCode.POINTS_REDEMPTION_NOT_ALLOWED);
             }
-            if (pointsToRedeem % loyalty.redemptionStepPoints() != 0 || pointsToRedeem < loyalty.minRedeemPoints() || pointsToRedeem > maxByDiscount) {
-                throw ApiException.of(ErrorCode.POINTS_REDEMPTION_LIMIT);
-            }
             if (pointsToRedeem > available) {
                 throw ApiException.of(ErrorCode.INSUFFICIENT_POINTS);
             }
+            if (pointsToRedeem > maxPartial && pointsToRedeem != fullCover) {
+                throw ApiException.of(ErrorCode.POINTS_REDEMPTION_LIMIT);
+            }
         }
-        BigDecimal pointsDiscount = Amounts.scale(loyalty.pointValueAzn().multiply(BigDecimal.valueOf(pointsToRedeem)));
+        BigDecimal pointsDiscount = Amounts.scale(pointValue.multiply(BigDecimal.valueOf(pointsToRedeem))).min(subtotal);
         BigDecimal total = Amounts.scale(subtotal.subtract(pointsDiscount));
         Long pointsToEarn = null;
         if (viewer.has(MembershipFeature.LOYALTY_POINTS)) {
@@ -206,7 +205,7 @@ public class CheckoutService {
         }
         String fingerprint = fingerprint(cart, pointsToRedeem);
         QuoteDto.PointsOptions options = new QuoteDto.PointsOptions(redemptionAllowed, available, maxRedeemable,
-                loyalty.redemptionStepPoints(), loyalty.minRedeemPoints(), loyalty.pointValueAzn().toPlainString());
+                Math.min(maxPartial, maxRedeemable), pointValue.toPlainString());
         return new Draft(lines, subtotal, pointsToRedeem, pointsDiscount, total, pointsToEarn, options, fingerprint, context);
     }
 
@@ -234,10 +233,6 @@ public class CheckoutService {
             allocated = allocated.add(share);
         }
         return shares;
-    }
-
-    private static long floorToStep(long value, int step) {
-        return step <= 0 ? value : (value / step) * step;
     }
 
     private record Line(OfferSnapshot snapshot, Offer offer, PriceBreakdown breakdown, int quantity, BigDecimal lineTotal,

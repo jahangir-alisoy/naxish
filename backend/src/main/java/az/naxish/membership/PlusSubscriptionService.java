@@ -5,16 +5,20 @@ import az.naxish.common.error.ApiException;
 import az.naxish.common.error.ErrorCode;
 import az.naxish.common.money.Amounts;
 import az.naxish.common.money.MoneyDto;
+import az.naxish.payment.CheckoutMetadata;
+import az.naxish.payment.HostedCheckout;
 import az.naxish.payment.PaymentProvider;
 import az.naxish.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,6 +31,7 @@ public class PlusSubscriptionService {
     private final MembershipService membershipService;
     private final PaymentProvider paymentProvider;
     private final AuditService audit;
+    private final TransactionTemplate transactions;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -37,18 +42,17 @@ public class PlusSubscriptionService {
                 plan.isForSale(), plan.isForSale() && canPurchase(status), status.plan().name(), status.source().name(), status.endsAt());
     }
 
-    @Transactional
-    public PlusPlanDto purchase(AuthenticatedUser user) {
-        if (!"SANDBOX".equals(paymentProvider.mode())) {
-            throw ApiException.notFound();
+    public PlusCheckoutDto checkout(AuthenticatedUser user) {
+        MembershipPlan plan = purchasablePlan(user);
+        BigDecimal price = Amounts.scale(plan.price());
+        Optional<String> url = price.signum() == 0 ? Optional.empty() : paymentProvider.hostedCheckoutUrl(new HostedCheckout(
+                "Naxış Plus", price, user.email(),
+                Map.of(CheckoutMetadata.PURPOSE, CheckoutMetadata.PLUS, CheckoutMetadata.USER_ID, user.userId().toString()),
+                "/plus", null));
+        if (url.isEmpty()) {
+            transactions.executeWithoutResult(status -> grant(user.userId(), purchasablePlan(user), null));
         }
-        grant(user.userId(), purchasablePlan(user), null);
-        return plan(user.userId());
-    }
-
-    @Transactional(readOnly = true)
-    public BigDecimal purchasePrice(AuthenticatedUser user) {
-        return Amounts.scale(purchasablePlan(user).price());
+        return new PlusCheckoutDto(plan(user.userId()), url.orElse(null));
     }
 
     @Transactional

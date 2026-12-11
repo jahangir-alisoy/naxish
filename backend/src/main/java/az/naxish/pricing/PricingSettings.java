@@ -16,5 +16,6 @@ public record PricingSettings(
         @NotNull @DecimalMin("0") BigDecimal minMarginAmount,
         @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal minMarginPercent,
         @Min(0) @Max(1000) int lowStockThreshold,
-        @Min(1) @Max(120) int reservationTtlMinutes) {
+        @Min(1) @Max(120) int reservationTtlMinutes,
+        @NotNull @DecimalMin("0") BigDecimal minPaymentAmount) {
 }

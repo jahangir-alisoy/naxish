@@ -17,11 +17,9 @@ public class ConfigController {
 
     @GetMapping
     public ClientConfig config() {
-        return new ClientConfig(List.of("az", "en"), "az", properties.demoMode(),
-                properties.payment().provider().toUpperCase(java.util.Locale.ROOT), "AZN", properties.businessTimeZone().getId());
+        return new ClientConfig(List.of("az", "en"), "az", properties.demoMode(), "AZN", properties.businessTimeZone().getId());
     }
 
-    public record ClientConfig(List<String> locales, String defaultLocale, boolean demoMode, String paymentMode, String currency,
-                               String timeZone) {
+    public record ClientConfig(List<String> locales, String defaultLocale, boolean demoMode, String currency, String timeZone) {
     }
 }

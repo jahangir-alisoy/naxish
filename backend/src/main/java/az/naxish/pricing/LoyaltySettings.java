@@ -13,9 +13,6 @@ public record LoyaltySettings(
         @Min(0) @Max(100) int pointsPerAzn,
         @NotNull @DecimalMin("0") BigDecimal pointValueAzn,
         @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal expectedRedemptionPercent,
-        @Min(1) int redemptionStepPoints,
-        @Min(1) int minRedeemPoints,
-        @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal maxPointsDiscountPercent,
         @NotNull AwardTrigger awardTrigger,
         @Min(0) @Max(120) int tierWindowMonths,
         @NotNull @Valid Referral referral) {

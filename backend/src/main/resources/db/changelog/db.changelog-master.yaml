@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-legacy-upgrade.sql
   - include:
       file: db/changelog/changes/004-demo-data.sql
+  - include:
+      file: db/changelog/changes/005-checkout.sql

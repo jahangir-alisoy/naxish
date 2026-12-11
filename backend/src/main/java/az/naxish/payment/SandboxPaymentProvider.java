@@ -4,6 +4,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -23,6 +24,11 @@ public class SandboxPaymentProvider implements PaymentProvider {
     @Override
     public String createPaymentReference(String orderNumber, BigDecimal amount) {
         return "sandbox-" + UUID.randomUUID();
+    }
+
+    @Override
+    public Optional<String> hostedCheckoutUrl(HostedCheckout checkout) {
+        return Optional.empty();
     }
 
     @Override

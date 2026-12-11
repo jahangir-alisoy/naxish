@@ -51,7 +51,6 @@ export const router = createBrowserRouter([
         children: [
           { path: 'cart', lazy: page(() => import('../features/commerce/CartPage')) },
           { path: 'checkout', lazy: page(() => import('../features/commerce/CheckoutPage')) },
-          { path: 'checkout/pay/:orderId', lazy: page(() => import('../features/commerce/PaymentPage')) },
           { path: 'orders', lazy: page(() => import('../features/commerce/OrdersPage')) },
           { path: 'orders/:orderId', lazy: page(() => import('../features/commerce/OrderDetailPage')) },
           { path: 'account', lazy: page(() => import('../features/account/AccountPage')) },

@@ -1,5 +1,6 @@
 package az.naxish.membership.web;
 
+import az.naxish.membership.PlusCheckoutDto;
 import az.naxish.membership.PlusPlanDto;
 import az.naxish.membership.PlusSubscriptionService;
 import az.naxish.security.AuthenticatedUser;
@@ -22,8 +23,8 @@ public class PlusController {
         return subscriptions.plan(user.userId());
     }
 
-    @PostMapping("/purchase")
-    public PlusPlanDto purchase(@AuthenticationPrincipal AuthenticatedUser user) {
-        return subscriptions.purchase(user);
+    @PostMapping("/checkout")
+    public PlusCheckoutDto checkout(@AuthenticationPrincipal AuthenticatedUser user) {
+        return subscriptions.checkout(user);
     }
 }

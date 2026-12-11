@@ -149,7 +149,6 @@ export interface ClientConfig {
   locales: string[];
   defaultLocale: string;
   demoMode: boolean;
-  paymentMode: string;
   currency: string;
   timeZone: string;
 }
@@ -224,14 +223,18 @@ export interface Cart {
 }
 
 export interface Quote {
-  lines: { offerId: string; title: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
+  lines: { offerId: string; title: string; imagePath?: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   subtotal: Money;
   pointsToRedeem: number;
   pointsDiscount: Money;
   total: Money;
   pointsToEarn?: number;
-  points: { allowed: boolean; available: number; maxRedeemable: number; step: number; minimum: number; pointValue: string };
-  paymentMode: string;
+  points: { allowed: boolean; available: number; maxRedeemable: number; maxPartial: number; pointValue: string };
+}
+
+export interface PaymentStart {
+  order: Order;
+  redirectUrl?: string;
 }
 
 export interface Voucher {
@@ -319,8 +322,9 @@ export interface LoyaltySummary {
   tiers: Tier[];
 }
 
-export interface StripeCheckout {
-  url: string;
+export interface PlusCheckout {
+  plus: PlusPlan;
+  redirectUrl?: string;
 }
 
 export interface PlusPlan {

@@ -18,7 +18,6 @@ import az.naxish.order.domain.OrderStatus;
 import az.naxish.order.domain.Redemption;
 import az.naxish.order.domain.RedemptionRepository;
 import az.naxish.order.dto.OrderDto;
-import az.naxish.order.dto.SandboxConfirmationRequest;
 import az.naxish.order.event.OrderFulfilledEvent;
 import az.naxish.payment.Payment;
 import az.naxish.payment.PaymentProvider;
@@ -59,32 +58,19 @@ public class OrderLifecycleService {
     private final Clock clock;
 
     @Transactional
-    public OrderDto confirmSandboxPayment(UUID userId, UUID paymentId, SandboxConfirmationRequest.Outcome outcome, Locale locale) {
-        if (!"SANDBOX".equals(paymentProvider.mode())) {
-            throw ApiException.notFound();
-        }
-        Payment payment = payments.findById(paymentId).orElseThrow(ApiException::notFound);
-        Order order = orders.findForUpdate(payment.orderId()).filter(candidate -> candidate.userId().equals(userId))
+    public void completeWithoutProvider(UUID userId, UUID orderId) {
+        Order order = orders.findForUpdate(orderId).filter(candidate -> candidate.userId().equals(userId))
                 .orElseThrow(ApiException::notFound);
-        boolean success = outcome == SandboxConfirmationRequest.Outcome.SUCCEEDED;
-        if (payment.status() != PaymentStatus.PENDING) {
-            boolean alreadyDone = (success && payment.status() == PaymentStatus.CAPTURED) || (!success && payment.status() == PaymentStatus.FAILED);
-            if (alreadyDone) {
-                return views.toDto(order, locale);
-            }
-            throw ApiException.of(ErrorCode.ORDER_STATE_INVALID);
+        if (order.status() != OrderStatus.PENDING_PAYMENT) {
+            return;
         }
+        Payment payment = payments.findByOrderId(orderId).orElseThrow(() -> ApiException.of(ErrorCode.ORDER_STATE_INVALID));
         Instant now = clock.instant();
-        if (order.status() != OrderStatus.PENDING_PAYMENT || !now.isBefore(order.expiresAt())) {
+        boolean free = payment.amount().signum() == 0 || "SANDBOX".equals(paymentProvider.mode());
+        if (!free || payment.status() != PaymentStatus.PENDING || !now.isBefore(order.expiresAt())) {
             throw ApiException.of(ErrorCode.ORDER_STATE_INVALID);
         }
-        if (success) {
-            fulfill(order, payment, now);
-        } else {
-            payment.fail("SANDBOX_DECLINED", now);
-            release(order, now, "PAYMENT_FAILED");
-        }
-        return views.toDto(order, locale);
+        fulfill(order, payment, now);
     }
 
     @Transactional

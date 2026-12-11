@@ -2,10 +2,12 @@ package az.naxish.order.web;
 
 import az.naxish.common.web.PageResponse;
 import az.naxish.order.OrderLifecycleService;
+import az.naxish.order.OrderPaymentService;
 import az.naxish.order.OrderQueryService;
 import az.naxish.order.RefundService;
 import az.naxish.order.dto.OrderDto;
 import az.naxish.order.dto.OrderSummaryDto;
+import az.naxish.order.dto.PaymentStartDto;
 import az.naxish.order.dto.RefundRequest;
 import az.naxish.security.AuthenticatedUser;
 import jakarta.validation.Valid;
@@ -33,6 +35,7 @@ public class OrderController {
 
     private final OrderQueryService queries;
     private final OrderLifecycleService lifecycle;
+    private final OrderPaymentService payments;
     private final RefundService refunds;
 
     @GetMapping
@@ -45,6 +48,11 @@ public class OrderController {
     @GetMapping("/{orderId}")
     public OrderDto get(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID orderId) {
         return queries.get(user.userId(), orderId, LocaleContextHolder.getLocale());
+    }
+
+    @PostMapping("/{orderId}/payment")
+    public PaymentStartDto pay(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID orderId) {
+        return payments.start(user, orderId, LocaleContextHolder.getLocale());
     }
 
     @PostMapping("/{orderId}/cancel")

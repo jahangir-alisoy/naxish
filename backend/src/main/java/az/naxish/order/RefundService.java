@@ -84,7 +84,8 @@ public class RefundService {
         }
         Payment payment = payments.findByOrderId(order.getId()).orElseThrow(() -> ApiException.of(ErrorCode.ORDER_STATE_INVALID));
         BigDecimal amount = Amounts.scale(eligible.stream().map(OrderItem::cashPaid).reduce(BigDecimal.ZERO, BigDecimal::add));
-        PaymentProvider.RefundResult result = paymentProvider.refund(payment, amount);
+        PaymentProvider.RefundResult result = amount.signum() == 0 ? new PaymentProvider.RefundResult(true, null)
+                : paymentProvider.refund(payment, amount);
         if (!result.succeeded()) {
             refunds.save(new Refund(order.getId(), payment.getId(), amount, reason, actorId, "FAILED", result.reference(), now));
             throw ApiException.of(ErrorCode.REFUND_NOT_ALLOWED);

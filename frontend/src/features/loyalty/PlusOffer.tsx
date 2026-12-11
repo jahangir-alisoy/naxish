@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Check, Crown } from 'lucide-react';
-import { accountApi, catalogApi, commerceApi } from '../../shared/api/endpoints';
+import { accountApi, commerceApi } from '../../shared/api/endpoints';
 import { formatDate, formatMoney } from '../../shared/format';
 import { Sheet } from '../../design-system/components/Sheet';
 import { errorMessage } from '../../design-system/components/States';
@@ -21,7 +21,6 @@ export function PlusOffer({ earnHint }: { earnHint?: string }) {
   const [params] = useSearchParams();
   const returnedFromStripe = params.get('plus') === 'success';
   const stripeSessionId = params.get('session_id');
-  const config = useQuery({ queryKey: ['config'], queryFn: catalogApi.config, staleTime: Infinity });
   const plan = useQuery({
     queryKey: ['loyalty', 'plus-plan'],
     queryFn: accountApi.plusPlan,
@@ -62,12 +61,11 @@ export function PlusOffer({ earnHint }: { earnHint?: string }) {
   const pay = async () => {
     setBusy(true);
     try {
-      if (config.data?.paymentMode === 'STRIPE') {
-        const { url } = await accountApi.stripePlusCheckout();
-        window.location.assign(url);
+      const { plus: result, redirectUrl } = await accountApi.plusCheckout();
+      if (redirectUrl) {
+        window.location.assign(redirectUrl);
         return;
       }
-      const result = await accountApi.buyPlus();
       queryClient.setQueryData(['loyalty', 'plus-plan'], result);
       await refresh();
       void queryClient.invalidateQueries();

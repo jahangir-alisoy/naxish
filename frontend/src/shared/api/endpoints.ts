@@ -15,8 +15,9 @@ import type {
   Page,
   PartnerDetail,
   PartnerSummary,
+  PaymentStart,
+  PlusCheckout,
   PlusPlan,
-  StripeCheckout,
   Preferences,
   PreferencesUpdate,
   Quote,
@@ -106,8 +107,7 @@ export const accountApi = {
   tasks: () => api<LoyaltyTask[]>('/me/loyalty/tasks'),
   referral: () => api<ReferralInfo>('/me/referral'),
   plusPlan: () => api<PlusPlan>('/me/plus'),
-  buyPlus: () => api<PlusPlan>('/me/plus/purchase', { method: 'POST' }),
-  stripePlusCheckout: () => api<StripeCheckout>('/me/plus/stripe-checkout', { method: 'POST' }),
+  plusCheckout: () => api<PlusCheckout>('/me/plus/checkout', { method: 'POST' }),
 };
 
 export const commerceApi = {
@@ -118,10 +118,8 @@ export const commerceApi = {
   removeItem: (itemId: string) => api<Cart>(`/cart/items/${itemId}`, { method: 'DELETE' }),
   quote: (pointsToRedeem: number) => api<Quote>('/checkout/quote', { method: 'POST', body: { pointsToRedeem } }),
   checkout: (pointsToRedeem: number, idempotencyKey: string) =>
-    api<Order>('/checkout', { method: 'POST', body: { pointsToRedeem }, headers: { 'Idempotency-Key': idempotencyKey } }),
-  confirmSandbox: (paymentId: string, outcome: 'SUCCEEDED' | 'FAILED') =>
-    api<Order>(`/payments/${paymentId}/sandbox-confirmation`, { method: 'POST', body: { outcome } }),
-  stripeCheckout: (paymentId: string) => api<StripeCheckout>(`/payments/${paymentId}/stripe-checkout`, { method: 'POST' }),
+    api<PaymentStart>('/checkout', { method: 'POST', body: { pointsToRedeem }, headers: { 'Idempotency-Key': idempotencyKey } }),
+  pay: (orderId: string) => api<PaymentStart>(`/orders/${orderId}/payment`, { method: 'POST' }),
   confirmStripeSession: (sessionId: string) =>
     api<void>(`/payments/stripe/sessions/${encodeURIComponent(sessionId)}/confirmation`, { method: 'POST' }),
   orders: (page = 0) => api<Page<OrderSummary>>(`/orders${query({ page, size: 20 })}`),
