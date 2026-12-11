@@ -164,9 +164,7 @@ export default function SignInPage() {
         <div className="auth-head">
           <BrandMark />
           <h1 className="section-title">{step === 'code' ? t('auth.codeTitle') : t('auth.title')}</h1>
-          <p className="muted small">
-            {step === 'code' ? t('auth.codeSent', { email: email.trim() }) : tab === 'signIn' ? t('auth.subtitle') : t('auth.registerSubtitle')}
-          </p>
+          {step === 'code' && <p className="muted small">{t('auth.codeSent', { email: email.trim() })}</p>}
         </div>
 
         {step === 'code' ? (

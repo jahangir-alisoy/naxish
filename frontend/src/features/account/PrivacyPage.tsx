@@ -10,6 +10,7 @@ import { useToast } from '../../design-system/components/Toast';
 import { PageLoader } from '../../app/PageLoader';
 import { useAuth } from '../auth/AuthProvider';
 import { preferencesUpdate } from './preferencesUpdate';
+import { InfoTip } from '../../design-system/components/InfoTip';
 
 const MAX_CATEGORIES = 9;
 
@@ -87,15 +88,21 @@ export default function PrivacyPage() {
   return (
     <div className="container page stack" style={{ maxWidth: 820 }}>
       <header className="page-header" style={{ marginBottom: 0 }}>
-        <h1 className="page-title">{t('account.privacyTitle')}</h1>
-        <p className="muted small">{t('account.dataInfo')}</p>
+        <h1 className="page-title row" style={{ gap: 6 }}>
+          {t('account.privacyTitle')}
+          <InfoTip label={t('account.privacyTitle')}>
+            <span>{t('account.dataInfo')}</span>
+          </InfoTip>
+        </h1>
       </header>
       <section className="card stack">
         <div className="settings-row" style={{ padding: 0 }}>
-          <div className="stack" style={{ gap: 4 }}>
-            <strong>{t('account.personalization')}</strong>
-            <span className="small muted">{t('account.personalizationText')}</span>
-          </div>
+          <strong className="row" style={{ gap: 4 }}>
+            {t('account.personalization')}
+            <InfoTip label={t('account.personalization')}>
+              <span>{t('account.personalizationText')}</span>
+            </InfoTip>
+          </strong>
           <Switch
             checked={draft.personalizationEnabled}
             label={t('account.personalization')}
@@ -136,7 +143,6 @@ export default function PrivacyPage() {
       </section>
       <section className="card stack">
         <h2 className="section-title">{t('account.resetData')}</h2>
-        <p className="small muted">{t('account.resetText')}</p>
         <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)} style={{ alignSelf: 'flex-start' }}>
           {t('account.resetData')}
         </button>

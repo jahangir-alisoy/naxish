@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter } from 'react-router';
 import { RootLayout } from './RootLayout';
 import { RequireActive } from './guards';
 import { PageLoader } from './PageLoader';
@@ -37,9 +37,11 @@ export const router = createBrowserRouter([
       { path: 'events', lazy: page(() => import('../features/catalog/EventsPage')) },
       { path: 'categories/:slug', lazy: page(() => import('../features/catalog/CategoryPage')) },
       { path: 'offers/:slug', lazy: page(() => import('../features/catalog/OfferDetailPage')) },
-      { path: 'partners', lazy: page(() => import('../features/catalog/PartnersPage')) },
       { path: 'partners/:slug', lazy: page(() => import('../features/catalog/PartnerPage')) },
-      { path: 'for-you', lazy: page(() => import('../features/recommendations/ForYouPage')) },
+      { path: 'ai', lazy: page(() => import('../features/recommendations/ForYouPage')) },
+      { path: 'ai/chat', lazy: page(() => import('../features/assistant/AssistantPage')) },
+      { path: 'for-you', element: <Navigate to="/ai" replace /> },
+      { path: 'plus', lazy: page(() => import('../features/plus/PlusPage')) },
       { path: 'auth', lazy: page(() => import('../features/auth/SignInPage')) },
       { path: 'auth/complete-profile', lazy: page(() => import('../features/auth/CompleteProfilePage')) },
       { path: 'about', lazy: page(() => import('../features/info/AboutPage')) },
@@ -57,7 +59,10 @@ export const router = createBrowserRouter([
           { path: 'account/settings', lazy: page(() => import('../features/account/SettingsPage')) },
           { path: 'account/privacy', lazy: page(() => import('../features/account/PrivacyPage')) },
           { path: 'favorites', lazy: page(() => import('../features/account/FavoritesPage')) },
-          { path: 'rewards', lazy: page(() => import('../features/loyalty/LoyaltyPage')) },
+          { path: 'rewards', lazy: page(() => import('../features/loyalty/RewardsPage')) },
+          { path: 'league', lazy: page(() => import('../features/loyalty/LeaguePage')) },
+          { path: 'referral', lazy: page(() => import('../features/loyalty/ReferralPage')) },
+          { path: 'notifications', lazy: page(() => import('../features/inbox/NotificationsPage')) },
         ],
       },
       { path: '*', Component: NotFoundPage },

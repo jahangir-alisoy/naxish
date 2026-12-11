@@ -9,5 +9,5 @@ export default function EventsPage() {
     now.setMinutes(0, 0, 0);
     return { eventFrom: now.toISOString() };
   }, []);
-  return <OfferBrowser title={t('explore.eventsTitle')} subtitle={t('explore.eventsSubtitle')} preset={preset} defaultSort="EVENT_DATE" showCategoryChips />;
+  return <OfferBrowser title={t('explore.eventsTitle')} preset={preset} defaultSort="EVENT_DATE" showCategoryChips />;
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Award, Calendar, Clock, MapPin, ShoppingBag, Ticket } from 'lucide-react';
+import { ArrowLeft, Award, Calendar, Clock, Crown, MapPin, ShoppingBag, Ticket } from 'lucide-react';
 import { catalogApi } from '../../shared/api/endpoints';
 import { ApiError } from '../../shared/api/client';
 import type { OfferComponent, OfferDetail } from '../../shared/api/types';
@@ -12,9 +12,21 @@ import { Stepper } from '../../design-system/components/Controls';
 import { CategoryIcon } from '../../design-system/components/CategoryIcon';
 import { PageLoader } from '../../app/PageLoader';
 import { FavoriteButton } from './FavoriteButton';
+import { EarlyBadge } from './OfferCard';
 import { RecommendedOffers } from './OfferCollection';
 import { useAddToCart } from './useAddToCart';
 import { track } from './track';
+import { leftLabel, remaining, useNow } from '../../shared/useCountdown';
+
+function EarlyNote({ until }: { until: string }) {
+  const { t } = useTranslation();
+  const now = useNow(30_000);
+  const left = remaining(until, now);
+  if (!left) {
+    return null;
+  }
+  return <p className="early-note">{t('offer.publicIn', { time: leftLabel(t, left) })}</p>;
+}
 
 function ComponentItem({ component }: { component: OfferComponent }) {
   const { t } = useTranslation();
@@ -159,7 +171,6 @@ function PricePanel({ detail, quantity, setQuantity, onAdd, pending, onPurchaseV
           <Award size={18} aria-hidden="true" />
           <div>
             <strong>{t('offer.pointsPreview', { points: offer.pointsPreview })}</strong>
-            <p className="caption muted">{t('offer.pointsTerms')}</p>
           </div>
         </div>
       ) : null}
@@ -176,17 +187,17 @@ function PricePanel({ detail, quantity, setQuantity, onAdd, pending, onPurchaseV
         </div>
       ) : (
         <div className="stack" style={{ gap: 8 }}>
-          <button type="button" className="btn btn-secondary btn-lg btn-block" disabled>
-            {t(`offer.blocked.${offer.purchaseBlockReason ?? 'NOT_SELLABLE'}`, { defaultValue: t('offer.blocked.NOT_SELLABLE') })}
-          </button>
-          {offer.purchaseBlockReason === 'PLUS_REQUIRED' && (
-            <p className="small muted text-center">
-              {t('offer.plusOnlyText')}{' '}
-              <Link to="/rewards" className="section-link">
-                {t('offer.getPlus')}
-              </Link>
-            </p>
+          {offer.purchaseBlockReason === 'PLUS_REQUIRED' || offer.purchaseBlockReason === 'EARLY_ACCESS' ? (
+            <Link to="/plus" className="btn btn-gold btn-lg btn-block">
+              <Crown size={18} aria-hidden="true" />
+              {t('plus.get')}
+            </Link>
+          ) : (
+            <button type="button" className="btn btn-secondary btn-lg btn-block" disabled>
+              {t(`offer.blocked.${offer.purchaseBlockReason ?? 'NOT_SELLABLE'}`, { defaultValue: t('offer.blocked.NOT_SELLABLE') })}
+            </button>
           )}
+          {offer.purchaseBlockReason === 'EARLY_ACCESS' && offer.earlyAccessUntil && <EarlyNote until={offer.earlyAccessUntil} />}
         </div>
       )}
     </div>
@@ -269,9 +280,9 @@ export default function OfferDetailPage() {
                 {offer.category.name}
               </Link>
               {offer.campaign && <span className="badge badge-accent">{offer.campaign.name}</span>}
+              {offer.earlyAccessUntil && <EarlyBadge until={offer.earlyAccessUntil} />}
             </div>
             <h1 className="page-title">{offer.title}</h1>
-            <p className="muted">{offer.subtitle}</p>
           </header>
         </div>
         <aside className="detail-aside">

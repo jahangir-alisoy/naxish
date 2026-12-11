@@ -61,6 +61,7 @@ export interface OfferCard {
   pointsPreview?: number;
   componentCount: number;
   campaign?: CampaignBadge;
+  earlyAccessUntil?: string;
 }
 
 export interface OfferComponent {
@@ -143,6 +144,7 @@ export interface Home {
   thisWeek: OfferCard[];
   endingSoon: OfferCard[];
   categories: Category[];
+  earlyAccess: OfferCard[];
 }
 
 export interface ClientConfig {
@@ -151,6 +153,7 @@ export interface ClientConfig {
   demoMode: boolean;
   currency: string;
   timeZone: string;
+  plus?: { price: Money; periodDays: number; forSale: boolean };
 }
 
 export interface CurrentUser {
@@ -190,6 +193,7 @@ export interface Preferences {
   budgetMin?: number;
   budgetMax?: number;
   city?: string;
+  dealEmails: boolean;
 }
 
 export interface PreferencesUpdate {
@@ -200,6 +204,7 @@ export interface PreferencesUpdate {
   budgetMin?: number;
   budgetMax?: number;
   city?: string;
+  dealEmails?: boolean;
 }
 
 export interface CartLine {
@@ -366,7 +371,105 @@ export interface LoyaltyTask {
 
 export interface ReferralInfo {
   code: string;
-  referrals: { status: string; createdAt: string; qualifiedAt?: string }[];
+  shareUrl?: string;
+  rewardPoints: number;
+  joined: number;
+  qualified: number;
+  earnedPoints: number;
+  referrals: { name?: string; status: string; createdAt: string; qualifiedAt?: string }[];
+}
+
+export interface CheckIn {
+  available: boolean;
+  checkedInToday: boolean;
+  streak: number;
+  position: number;
+  schedule: number[];
+  awarded?: number;
+}
+
+export interface LeagueEntry {
+  rank: number;
+  name: string;
+  initials: string;
+  score: number;
+  me: boolean;
+}
+
+export interface League {
+  available: boolean;
+  season: string;
+  endsAt: string;
+  tier: string;
+  tierName: string;
+  myRank?: number;
+  myScore: number;
+  prizes: number[];
+  players: number;
+  entries: LeagueEntry[];
+}
+
+export interface Achievement {
+  code: string;
+  progress: number;
+  target: number;
+  unlocked: boolean;
+}
+
+export interface PromoPreview {
+  code: string;
+  kind: 'DISCOUNT' | 'PLUS_DAYS';
+  percentOff?: number;
+  days?: number;
+  price: Money;
+  finalPrice: Money;
+  from?: string;
+}
+
+export interface Gift {
+  code: string;
+  days: number;
+  redeemed: boolean;
+  redeemedBy?: string;
+  redeemedAt?: string;
+  createdAt: string;
+}
+
+export interface GiftCheckout {
+  redirectUrl?: string;
+  gift?: Gift;
+}
+
+export interface InboxItem {
+  id: string;
+  kind: 'EARLY_ACCESS' | 'EXCLUSIVE' | 'SUPER_DEAL' | 'LEAGUE_PRIZE' | 'GIFT_REDEEMED';
+  params: Record<string, string>;
+  offer?: { slug: string; title: string; imagePath?: string };
+  read: boolean;
+  createdAt: string;
+}
+
+export interface Inbox {
+  unread: number;
+  items: InboxItem[];
+}
+
+export interface AssistantReply {
+  answered: boolean;
+  answer?: string;
+  link?: string;
+  matched?: string;
+  confidence: number;
+  related: string[];
+  ticketNumber?: number;
+  signInRequired: boolean;
+}
+
+export interface SupportTicket {
+  number: number;
+  question: string;
+  status: string;
+  createdAt: string;
 }
 
 export interface RecommendationItem {

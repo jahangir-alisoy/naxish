@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Award } from 'lucide-react';
+import { Award, ChevronRight, Crown, Timer } from 'lucide-react';
 import { catalogApi } from '../../shared/api/endpoints';
 import { CardGridSkeleton, ErrorState } from '../../design-system/components/States';
 import { CategoryIcon } from '../../design-system/components/CategoryIcon';
@@ -16,9 +16,7 @@ function Hero() {
     <section className="hero">
       <div className="container hero-inner">
         <div className="hero-copy">
-          <span className="hero-eyebrow">{t('home.heroEyebrow')}</span>
           <h1 className="hero-title">{t('home.heroTitle')}</h1>
-          <p className="hero-subtitle">{t('home.heroSubtitle')}</p>
           <LiveSearch large />
         </div>
       </div>
@@ -26,12 +24,36 @@ function Hero() {
   );
 }
 
+function Partners() {
+  const { t } = useTranslation();
+  const partners = useQuery({ queryKey: ['partners'], queryFn: catalogApi.partners, staleTime: 5 * 60_000 });
+  const active = (partners.data ?? []).filter((partner) => partner.offerCount > 0).sort((a, b) => b.offerCount - a.offerCount);
+  if (active.length === 0) {
+    return null;
+  }
+  return (
+    <section className="section">
+      <div className="section-header">
+        <h2 className="section-title">{t('home.partnersTitle')}</h2>
+      </div>
+      <div className="partner-strip">
+        {active.map((partner) => (
+          <Link key={partner.id} to={`/partners/${partner.slug}`} className="partner-chip">
+            {partner.logoPath ? <img src={partner.logoPath} alt="" loading="lazy" /> : <span className="partner-chip-fallback">{partner.name.slice(0, 1)}</span>}
+            <span className="partner-chip-name">{partner.name}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { t } = useTranslation();
-  const { isActive } = useAuth();
-  const home = useQuery({ queryKey: ['home'], queryFn: catalogApi.home });
+  const { isActive, isPlus } = useAuth();
+  const home = useQuery({ queryKey: ['home', isPlus], queryFn: catalogApi.home });
   const recommendations = useQuery({
-    queryKey: ['recommendations', 'HOME', isActive],
+    queryKey: ['recommendations', 'HOME', isActive, isPlus],
     queryFn: () => catalogApi.recommendations('HOME', 8),
     enabled: isActive,
   });
@@ -52,6 +74,25 @@ export default function HomePage() {
         )}
         {home.data && (
           <>
+            {home.data.earlyAccess.length > 0 && (
+              <section className="section early-section">
+                <div className="section-header">
+                  <h2 className="section-title row" style={{ gap: 8 }}>
+                    <Timer size={20} aria-hidden="true" />
+                    {t('plus.earlyTitle')}
+                  </h2>
+                  <Link to="/plus" className="early-chip">
+                    <Crown size={13} aria-hidden="true" />
+                    {t('common.plus')}
+                  </Link>
+                </div>
+                <div className="offer-rail">
+                  {home.data.earlyAccess.map((offer) => (
+                    <OfferCard key={offer.id} offer={offer} />
+                  ))}
+                </div>
+              </section>
+            )}
             {home.data.featuredCampaign && (
               <section className="section">
                 <div className="feature-band">
@@ -60,7 +101,6 @@ export default function HomePage() {
                       {home.data.featuredCampaign.audience === 'PLUS' ? t('common.plus') : t('home.popular')}
                     </span>
                     <h2 className="section-title">{home.data.featuredCampaign.name}</h2>
-                    <p className="muted">{home.data.featuredCampaign.bannerText}</p>
                     {home.data.featuredCampaign.bonusPoints > 0 && (
                       <p className="reason">
                         <Award size={16} aria-hidden="true" />
@@ -79,15 +119,30 @@ export default function HomePage() {
             {recommendations.data?.personalized && recommendations.data.items.length > 0 && (
               <section className="section">
                 <div className="section-header">
-                  <h2 className="section-title">{t('home.forYou')}</h2>
-                  <Link to="/for-you" className="section-link">
+                  <h2 className="section-title row" style={{ gap: 8 }}>
+                    {t('home.forYou')}
+                    <span className="ai-chip">AI</span>
+                  </h2>
+                  <Link to="/ai" className="section-link row" style={{ gap: 2 }}>
                     {t('common.seeAll')}
+                    <ChevronRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
                 <RecommendedOffers data={recommendations.data} layout="rail" />
               </section>
             )}
             <OfferRail title={t('home.popular')} offers={home.data.popular} link="/explore" />
+            {!isPlus && (
+              <section className="section">
+                <Link to="/plus" className="plus-banner plus-banner-wide">
+                  <span className="plus-banner-icon">
+                    <Crown size={22} aria-hidden="true" />
+                  </span>
+                  <span className="plus-banner-title">{t('plus.title')}</span>
+                  <span className="plus-banner-cta">{t('plus.get')}</span>
+                </Link>
+              </section>
+            )}
             <OfferRail title={t('home.bestValueBundles')} offers={home.data.bestValueBundles} link="/bundles" />
             <OfferRail title={t('home.thisWeek')} offers={home.data.thisWeek} link="/events" />
             <OfferRail title={t('home.endingSoon')} offers={home.data.endingSoon} link="/explore?sort=ENDING_SOON" />
@@ -109,44 +164,7 @@ export default function HomePage() {
             </section>
           </>
         )}
-        <section className="section">
-          <div className="feature-band">
-            <div className="stack">
-              <span className="badge badge-plus" style={{ alignSelf: 'flex-start' }}>
-                {t('common.plus')}
-              </span>
-              <h2 className="section-title">{t('home.plusTitle')}</h2>
-              <p className="muted">{t('home.plusText')}</p>
-            </div>
-            <div>
-              <Link to="/how-it-works" className="btn btn-primary">
-                {t('home.plusCta')}
-              </Link>
-            </div>
-          </div>
-        </section>
-        <section className="section">
-          <div className="section-header">
-            <h2 className="section-title">{t('home.howTitle')}</h2>
-          </div>
-          <div className="steps">
-            {[t('home.howStep1'), t('home.howStep2'), t('home.howStep3')].map((text, index) => (
-              <div key={index} className="step">
-                <span className="step-number">{index + 1}</span>
-                <p className="muted">{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section className="section">
-          <div className="card stack">
-            <h2 className="section-title">{t('home.partnersTitle')}</h2>
-            <p className="muted">{t('home.partnersText')}</p>
-            <Link to="/partners" className="btn btn-secondary" style={{ alignSelf: 'flex-start' }}>
-              {t('nav.partners')}
-            </Link>
-          </div>
-        </section>
+        <Partners />
       </div>
     </>
   );

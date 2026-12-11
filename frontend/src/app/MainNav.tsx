@@ -6,7 +6,7 @@ const LINKS = [
   { to: '/explore', label: 'nav.explore' },
   { to: '/bundles', label: 'nav.bundles' },
   { to: '/events', label: 'nav.events' },
-  { to: '/for-you', label: 'nav.forYou' },
+  { to: '/ai', label: 'nav.forYou' },
 ];
 
 export function MainNav() {

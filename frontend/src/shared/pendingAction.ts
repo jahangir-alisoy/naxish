@@ -40,11 +40,3 @@ export function takePendingAction(): StoredAction | null {
     return null;
   }
 }
-
-export function hasPendingAction(): boolean {
-  try {
-    return sessionStorage.getItem(KEY) !== null;
-  } catch {
-    return false;
-  }
-}
