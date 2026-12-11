@@ -4,7 +4,10 @@ import az.naxish.catalog.OfferCatalog;
 import az.naxish.catalog.domain.CampaignRepository;
 import az.naxish.catalog.domain.Offer;
 import az.naxish.catalog.domain.OfferRepository;
+import az.naxish.catalog.domain.OfferVisibility;
 import az.naxish.catalog.domain.PartnerProductRepository;
+import az.naxish.pricing.BusinessSettingsService;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -27,11 +30,15 @@ public class DemoCatalogRefresher {
 
     private static final Duration STALE_AFTER = Duration.ofDays(14);
     private static final Duration TARGET_AGE = Duration.ofDays(3);
+    private static final Duration EARLY_ACCESS_AGE = Duration.ofHours(6);
+    private static final List<String> EARLY_ACCESS_SLUGS = List.of("imax-premiere", "planetarium-show", "pottery-workshop");
 
     private final PartnerProductRepository products;
     private final OfferRepository offers;
     private final CampaignRepository campaigns;
     private final OfferCatalog catalog;
+    private final BusinessSettingsService settings;
+    private final EntityManager entityManager;
     private final Clock clock;
 
     @EventListener(ApplicationReadyEvent.class)
@@ -49,6 +56,7 @@ public class DemoCatalogRefresher {
                 .toList();
         Instant oldestStart = demoOffers.stream().map(Offer::saleStartsAt).min(Comparator.naturalOrder()).orElse(now);
         if (!oldestStart.isBefore(now.minus(STALE_AFTER))) {
+            armEarlyAccess(demoOffers, now);
             return;
         }
         Duration shift = Duration.ofDays(Duration.between(oldestStart, now.minus(TARGET_AGE)).toDays());
@@ -56,7 +64,35 @@ public class DemoCatalogRefresher {
         demoOffers.forEach(offer -> offer.shiftSaleWindow(shift, now));
         campaigns.findAll().stream().filter(campaign -> campaign.offers().stream().anyMatch(demoOffers::contains))
                 .forEach(campaign -> campaign.shift(shift, now));
+        armEarlyAccess(demoOffers, now);
         catalog.evict();
         log.info("Demo catalog dates moved forward by {} days", shift.toDays());
+    }
+
+    private void armEarlyAccess(List<Offer> demoOffers, Instant now) {
+        int hours = settings.membership().earlyAccessHours();
+        if (hours <= 0) {
+            return;
+        }
+        Duration window = Duration.ofHours(hours);
+        boolean changed = false;
+        for (Offer offer : demoOffers) {
+            if (!EARLY_ACCESS_SLUGS.contains(offer.slug()) || offer.visibility() != OfferVisibility.PUBLIC
+                    || !offer.saleEndsAt().isAfter(now.plus(window))) {
+                continue;
+            }
+            Instant until = offer.saleStartsAt().plus(window);
+            if (!offer.saleStartsAt().isAfter(now) && until.isAfter(now.plus(window.dividedBy(2)))) {
+                continue;
+            }
+            offer.restartSale(now.minus(EARLY_ACCESS_AGE), now);
+            entityManager.createNativeQuery("update offers set plus_announced_at = null, public_announced_at = null where id = :id")
+                    .setParameter("id", offer.getId())
+                    .executeUpdate();
+            changed = true;
+        }
+        if (changed) {
+            catalog.evict();
+        }
     }
 }

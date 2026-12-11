@@ -3,8 +3,8 @@ package az.naxish.loyalty.dto;
 import java.time.Instant;
 import java.util.List;
 
-public record ReferralInfoDto(String code, List<Entry> referrals) {
+public record ReferralInfoDto(String code, String shareUrl, long rewardPoints, int joined, int qualified, List<Entry> referrals) {
 
-    public record Entry(String status, Instant createdAt, Instant qualifiedAt) {
+    public record Entry(String name, String status, Instant createdAt, Instant qualifiedAt) {
     }
 }

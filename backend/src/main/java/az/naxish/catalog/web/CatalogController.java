@@ -46,6 +46,11 @@ public class CatalogController {
         return catalog.home(viewers.resolve(user));
     }
 
+    @GetMapping("/early-access")
+    public List<OfferCardDto> earlyAccess(@AuthenticationPrincipal AuthenticatedUser user) {
+        return catalog.earlyAccess(viewers.resolve(user));
+    }
+
     @GetMapping("/categories")
     public List<CategoryDto> categories() {
         return catalog.categories(LocaleContextHolder.getLocale());

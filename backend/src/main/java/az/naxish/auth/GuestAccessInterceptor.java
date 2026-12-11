@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -18,6 +19,7 @@ import java.util.Set;
 public class GuestAccessInterceptor implements HandlerInterceptor {
 
     private static final Set<String> READ_METHODS = Set.of("GET", "HEAD", "OPTIONS");
+    private static final List<String> OPEN_PREFIXES = List.of("/api/v1/me/favorites", "/api/v1/me/check-in", "/api/v1/me/notifications");
 
     private final GuestAccounts guests;
 
@@ -34,7 +36,7 @@ public class GuestAccessInterceptor implements HandlerInterceptor {
     }
 
     private static boolean isRestricted(String path) {
-        boolean ownAccount = (path.equals("/api/v1/me") || path.startsWith("/api/v1/me/")) && !path.startsWith("/api/v1/me/favorites");
+        boolean ownAccount = (path.equals("/api/v1/me") || path.startsWith("/api/v1/me/")) && OPEN_PREFIXES.stream().noneMatch(path::startsWith);
         return ownAccount || path.equals("/api/v1/auth/logout-all");
     }
 

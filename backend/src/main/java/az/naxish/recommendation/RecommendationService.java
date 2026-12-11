@@ -70,7 +70,7 @@ public class RecommendationService {
         RecommendationSettings.Weights weights = config.variants().stream().filter(candidate -> candidate.name().equals(variant))
                 .map(RecommendationSettings.Variant::weights).filter(java.util.Objects::nonNull).findFirst().orElse(config.weights());
         List<OfferSnapshot> eligible = catalog.onSale().stream()
-                .filter(snapshot -> OfferViewAssembler.blockReason(snapshot, viewer) == null)
+                .filter(snapshot -> OfferViewAssembler.blockReason(snapshot, viewer, now) == null)
                 .filter(snapshot -> !snapshot.id().equals(contextOfferId))
                 .toList();
         boolean personalized = placement != Placement.OFFER_DETAIL && viewer.isAuthenticated()
@@ -82,6 +82,9 @@ public class RecommendationService {
             ranked = personalizedRanking(viewer, eligible, limit, config, weights, now);
         } else {
             ranked = reRanker.rerank(List.of(), List.of(), popular(eligible), limit, config);
+        }
+        if (placement != Placement.OFFER_DETAIL && viewer.has(MembershipFeature.EARLY_ACCESS)) {
+            ranked = pinEarlyAccess(ranked, eligible, now, limit);
         }
         String requestId = UUID.randomUUID().toString().replace("-", "");
         Map<UUID, String> categoryNames = categories.findAll().stream()
@@ -96,6 +99,23 @@ public class RecommendationService {
                     scored.reason() == null ? null : scored.reason().code(), localize(scored, categoryNames), scored.exploration()));
         }
         return new RecommendationsDto(requestId, placement.name(), personalized, ALGORITHM_VERSION, variant, items);
+    }
+
+    private static List<ScoredOffer> pinEarlyAccess(List<ScoredOffer> ranked, List<OfferSnapshot> eligible, Instant now, int limit) {
+        List<ScoredOffer> pinned = eligible.stream()
+                .filter(offer -> offer.earlyAccessAt(now))
+                .sorted(Comparator.comparing(OfferSnapshot::earlyAccessUntil).reversed().thenComparing(offer -> offer.id().toString()))
+                .limit(3)
+                .map(offer -> new ScoredOffer(offer, Map.of(), 0, new ScoredOffer.Reason("REASON_EARLY_ACCESS", Map.of()), false))
+                .toList();
+        if (pinned.isEmpty()) {
+            return ranked;
+        }
+        Set<UUID> pinnedIds = pinned.stream().map(scored -> scored.offer().id()).collect(Collectors.toSet());
+        List<ScoredOffer> result = new ArrayList<>(pinned);
+        ranked.stream().filter(scored -> !pinnedIds.contains(scored.offer().id())).limit(Math.max(0, limit - pinned.size()))
+                .forEach(result::add);
+        return result;
     }
 
     private List<ScoredOffer> personalizedRanking(Viewer viewer, List<OfferSnapshot> eligible, int limit, RecommendationSettings config,

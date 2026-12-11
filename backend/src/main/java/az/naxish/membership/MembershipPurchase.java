@@ -43,11 +43,15 @@ public class MembershipPurchase extends AbstractEntity {
     @Column(name = "provider_reference")
     private String providerReference;
 
+    @Column(name = "promo_code_id")
+    private UUID promoCodeId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
     public static MembershipPurchase record(UUID userId, PlanCode planCode, BigDecimal amount, String currency, Instant periodStartsAt,
-                                            Instant periodEndsAt, String paymentProvider, String providerReference, Instant now) {
+                                            Instant periodEndsAt, String paymentProvider, String providerReference, UUID promoCodeId,
+                                            Instant now) {
         MembershipPurchase purchase = new MembershipPurchase();
         purchase.userId = userId;
         purchase.planCode = planCode;
@@ -57,6 +61,7 @@ public class MembershipPurchase extends AbstractEntity {
         purchase.periodEndsAt = periodEndsAt;
         purchase.paymentProvider = paymentProvider;
         purchase.providerReference = providerReference;
+        purchase.promoCodeId = promoCodeId;
         purchase.createdAt = now;
         return purchase;
     }

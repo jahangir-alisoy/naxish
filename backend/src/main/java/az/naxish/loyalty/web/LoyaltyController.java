@@ -1,7 +1,13 @@
 package az.naxish.loyalty.web;
 
 import az.naxish.common.web.PageResponse;
+import az.naxish.loyalty.AchievementService;
+import az.naxish.loyalty.CheckInService;
+import az.naxish.loyalty.LeagueService;
 import az.naxish.loyalty.LoyaltyQueryService;
+import az.naxish.loyalty.dto.AchievementDto;
+import az.naxish.loyalty.dto.CheckInDto;
+import az.naxish.loyalty.dto.LeagueDto;
 import az.naxish.loyalty.dto.LedgerEntryDto;
 import az.naxish.loyalty.dto.LoyaltySummaryDto;
 import az.naxish.loyalty.dto.ReferralInfoDto;
@@ -14,6 +20,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +34,9 @@ import java.util.List;
 public class LoyaltyController {
 
     private final LoyaltyQueryService loyalty;
+    private final CheckInService checkIns;
+    private final LeagueService leagues;
+    private final AchievementService achievements;
 
     @GetMapping({"/loyalty", "/membership"})
     public LoyaltySummaryDto summary(@AuthenticationPrincipal AuthenticatedUser user) {
@@ -43,6 +53,26 @@ public class LoyaltyController {
     @GetMapping("/loyalty/tasks")
     public List<TaskDto> tasks(@AuthenticationPrincipal AuthenticatedUser user) {
         return loyalty.tasks(user.userId(), LocaleContextHolder.getLocale());
+    }
+
+    @GetMapping("/check-in")
+    public CheckInDto checkInState(@AuthenticationPrincipal AuthenticatedUser user) {
+        return checkIns.state(user.userId());
+    }
+
+    @PostMapping("/check-in")
+    public CheckInDto checkIn(@AuthenticationPrincipal AuthenticatedUser user) {
+        return checkIns.checkIn(user.userId());
+    }
+
+    @GetMapping("/league")
+    public LeagueDto league(@AuthenticationPrincipal AuthenticatedUser user) {
+        return leagues.standings(user.userId(), LocaleContextHolder.getLocale());
+    }
+
+    @GetMapping("/achievements")
+    public List<AchievementDto> achievements(@AuthenticationPrincipal AuthenticatedUser user) {
+        return achievements.list(user.userId());
     }
 
     @GetMapping("/referral")

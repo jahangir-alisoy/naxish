@@ -32,6 +32,10 @@ public class BusinessSettingsService {
         return get(SettingsKey.RECOMMENDATION, RecommendationSettings.class);
     }
 
+    public NotificationSettings notifications() {
+        return get(SettingsKey.NOTIFICATIONS, NotificationSettings.class);
+    }
+
     @SuppressWarnings("unchecked")
     private <T> T get(SettingsKey key, Class<T> type) {
         return (T) cache.get(key, ignored -> repository.findById(key.key())

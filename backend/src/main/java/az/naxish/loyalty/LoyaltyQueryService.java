@@ -10,6 +10,9 @@ import az.naxish.loyalty.domain.LoyaltyTask;
 import az.naxish.loyalty.domain.LoyaltyTaskRepository;
 import az.naxish.loyalty.domain.LoyaltyTier;
 import az.naxish.loyalty.domain.LoyaltyTierRepository;
+import az.naxish.loyalty.domain.Referral;
+import az.naxish.loyalty.domain.ReferralStatus;
+import az.naxish.loyalty.domain.TaskType;
 import az.naxish.loyalty.domain.TaskProgress;
 import az.naxish.loyalty.domain.TaskProgressRepository;
 import az.naxish.loyalty.dto.LedgerEntryDto;
@@ -22,6 +25,7 @@ import az.naxish.membership.MembershipFeature;
 import az.naxish.membership.MembershipService;
 import az.naxish.membership.MembershipStatus;
 import az.naxish.membership.QualifyingSpend;
+import az.naxish.user.domain.User;
 import az.naxish.user.domain.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -108,10 +112,18 @@ public class LoyaltyQueryService {
 
     @Transactional(readOnly = true)
     public ReferralInfoDto referral(UUID userId) {
-        String code = users.findById(userId).map(user -> user.referralCode()).orElse(null);
-        return new ReferralInfoDto(code, referrals.forReferrer(userId).stream()
-                .map(referral -> new ReferralInfoDto.Entry(referral.status().name(), referral.createdAt(), referral.qualifiedAt()))
-                .toList());
+        String code = users.findById(userId).map(User::referralCode).orElse(null);
+        long reward = tasks.findByActiveTrue().stream().filter(task -> task.taskType() == TaskType.REFERRAL)
+                .mapToLong(LoyaltyTask::rewardPoints).max().orElse(0);
+        List<Referral> rows = referrals.forReferrer(userId);
+        Map<UUID, User> referees = users.findAllById(rows.stream().map(Referral::refereeUserId).toList()).stream()
+                .collect(Collectors.toMap(User::getId, Function.identity()));
+        String base = properties.publicBaseUrl() == null ? "" : properties.publicBaseUrl().replaceAll("/+$", "");
+        return new ReferralInfoDto(code, code == null ? null : base + "/auth?ref=" + code, reward, rows.size(),
+                (int) rows.stream().filter(row -> row.status() == ReferralStatus.QUALIFIED).count(),
+                rows.stream().map(row -> new ReferralInfoDto.Entry(Optional.ofNullable(referees.get(row.refereeUserId())).map(User::shortName).orElse(null),
+                        row.status().name(),
+                        row.createdAt(), row.qualifiedAt())).toList());
     }
 
     private static TaskDto toDto(LoyaltyTask task, String periodKey, TaskProgress row, Locale locale) {

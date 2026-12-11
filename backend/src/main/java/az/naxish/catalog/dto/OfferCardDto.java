@@ -30,5 +30,6 @@ public record OfferCardDto(
         boolean favorite,
         Long pointsPreview,
         int componentCount,
-        CampaignBadgeDto campaign) {
+        CampaignBadgeDto campaign,
+        Instant earlyAccessUntil) {
 }

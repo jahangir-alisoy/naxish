@@ -117,6 +117,11 @@ public class Offer extends AbstractEntity {
         this.updatedAt = now;
     }
 
+    public void restartSale(Instant startsAt, Instant now) {
+        this.saleStartsAt = startsAt;
+        this.updatedAt = now;
+    }
+
     public boolean isOnSaleAt(Instant now) {
         return status == OfferStatus.PUBLISHED && !now.isBefore(saleStartsAt) && now.isBefore(saleEndsAt);
     }

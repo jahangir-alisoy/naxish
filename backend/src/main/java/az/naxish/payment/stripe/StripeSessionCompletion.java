@@ -2,6 +2,7 @@ package az.naxish.payment.stripe;
 
 import az.naxish.common.error.ApiException;
 import az.naxish.membership.PlusSubscriptionService;
+import az.naxish.membership.code.PlusCodeService;
 import az.naxish.order.OrderLifecycleService;
 import az.naxish.order.domain.OrderRepository;
 import az.naxish.payment.CheckoutMetadata;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
@@ -23,6 +25,7 @@ public class StripeSessionCompletion {
     private final StripeGateway gateway;
     private final OrderLifecycleService lifecycle;
     private final PlusSubscriptionService plusSubscriptions;
+    private final PlusCodeService plusCodes;
     private final PaymentRepository payments;
     private final OrderRepository orders;
 
@@ -38,15 +41,20 @@ public class StripeSessionCompletion {
         if (!"paid".equals(session.getPaymentStatus())) {
             return;
         }
-        if (!accept(session.getMetadata(), session.getPaymentIntent())) {
+        if (!accept(session)) {
             gateway.refund(session.getPaymentIntent(), null, "full-refund-" + session.getPaymentIntent());
         }
     }
 
-    private boolean accept(Map<String, String> metadata, String paymentIntentId) {
+    private boolean accept(Session session) {
+        Map<String, String> metadata = session.getMetadata();
+        String paymentIntentId = session.getPaymentIntent();
+        BigDecimal amount = session.getAmountTotal() == null ? null : BigDecimal.valueOf(session.getAmountTotal(), 2);
         return switch (metadata.getOrDefault(CheckoutMetadata.PURPOSE, "")) {
             case CheckoutMetadata.ORDER -> lifecycle.confirmProviderPayment(uuid(metadata, CheckoutMetadata.PAYMENT_ID), paymentIntentId);
-            case CheckoutMetadata.PLUS -> plusSubscriptions.completeProviderPurchase(uuid(metadata, CheckoutMetadata.USER_ID), paymentIntentId);
+            case CheckoutMetadata.PLUS -> plusSubscriptions.completeProviderPurchase(uuid(metadata, CheckoutMetadata.USER_ID), paymentIntentId,
+                    amount, uuid(metadata, CheckoutMetadata.PROMO_CODE_ID));
+            case CheckoutMetadata.GIFT -> plusCodes.completeGiftPurchase(uuid(metadata, CheckoutMetadata.USER_ID), paymentIntentId, amount);
             default -> true;
         };
     }

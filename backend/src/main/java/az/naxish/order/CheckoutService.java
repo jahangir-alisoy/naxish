@@ -154,7 +154,7 @@ public class CheckoutService {
             if (snapshot == null) {
                 throw ApiException.of(ErrorCode.OFFER_UNAVAILABLE);
             }
-            CartService.ensurePurchasable(snapshot, viewer);
+            CartService.ensurePurchasable(snapshot, viewer, context.now());
             int limit = Math.min(Math.min(snapshot.maxPerOrder(), 10), snapshot.available());
             if (cartItem.quantity() > limit) {
                 throw ApiException.withProperties(ErrorCode.QUANTITY_LIMIT, Map.of("offerId", snapshot.id().toString(), "maxQuantity", limit));

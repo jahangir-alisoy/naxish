@@ -89,6 +89,9 @@ public class UserAccountService {
         UserPreferences prefs = preferencesOf(userId);
         prefs.update(request.locale(), request.theme(), request.preferredCategoryIds(), request.budgetMin(), request.budgetMax(),
                 request.city() == null || request.city().isBlank() ? null : request.city().trim(), clock.instant());
+        if (request.dealEmails() != null && request.dealEmails() != prefs.dealEmails()) {
+            prefs.changeDealEmails(request.dealEmails(), clock.instant());
+        }
         if (request.personalizationEnabled() != null
                 && (prefs.personalizationDecidedAt() == null || request.personalizationEnabled() != prefs.personalizationEnabled())) {
             prefs.decidePersonalization(request.personalizationEnabled(), clock.instant());
@@ -151,6 +154,7 @@ public class UserAccountService {
 
     private static PreferencesDto toDto(UserPreferences prefs) {
         return new PreferencesDto(prefs.locale(), prefs.theme().name(), prefs.personalizationEnabled(),
-                prefs.personalizationDecidedAt() != null, prefs.preferredCategoryIds(), prefs.budgetMin(), prefs.budgetMax(), prefs.city());
+                prefs.personalizationDecidedAt() != null, prefs.preferredCategoryIds(), prefs.budgetMin(), prefs.budgetMax(), prefs.city(),
+                prefs.dealEmails());
     }
 }

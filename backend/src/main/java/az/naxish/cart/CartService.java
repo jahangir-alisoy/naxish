@@ -52,8 +52,8 @@ public class CartService {
         if (snapshot == null) {
             throw ApiException.of(ErrorCode.OFFER_UNAVAILABLE);
         }
-        ensurePurchasable(snapshot, viewer);
         Instant now = clock.instant();
+        ensurePurchasable(snapshot, viewer, now);
         int limit = maxQuantity(snapshot);
         var existing = cart.findByOffer(snapshot.id());
         int desired = existing.map(item -> item.quantity() + request.quantity()).orElse(request.quantity());
@@ -122,13 +122,13 @@ public class CartService {
         }
     }
 
-    public static void ensurePurchasable(OfferSnapshot snapshot, Viewer viewer) {
-        String reason = OfferViewAssembler.blockReason(snapshot, viewer);
+    public static void ensurePurchasable(OfferSnapshot snapshot, Viewer viewer, Instant now) {
+        String reason = OfferViewAssembler.blockReason(snapshot, viewer, now);
         if (reason == null) {
             return;
         }
         switch (reason) {
-            case "PLUS_REQUIRED" -> throw ApiException.of(ErrorCode.PLUS_REQUIRED);
+            case "PLUS_REQUIRED", "EARLY_ACCESS" -> throw ApiException.of(ErrorCode.PLUS_REQUIRED);
             case "SOLD_OUT" -> throw ApiException.of(ErrorCode.INSUFFICIENT_INVENTORY);
             default -> throw ApiException.of(ErrorCode.OFFER_UNAVAILABLE);
         }
@@ -148,7 +148,7 @@ public class CartService {
         int pointsPerAzn = settings.loyalty().pointsPerAzn();
         for (CartItem item : cart.items()) {
             OfferSnapshot snapshot = snapshots.get(item.offerId());
-            String issue = snapshot == null ? "OFFER_UNAVAILABLE" : issueFor(snapshot, viewer, item.quantity());
+            String issue = snapshot == null ? "OFFER_UNAVAILABLE" : issueFor(snapshot, viewer, item.quantity(), clock.instant());
             OfferCardDto card = snapshot == null ? null : assembler.card(snapshot, viewer);
             BigDecimal unitPrice = snapshot == null ? item.unitPriceAtAdd() : snapshot.sellingPrice();
             BigDecimal lineTotal = Amounts.scale(unitPrice.multiply(BigDecimal.valueOf(item.quantity())));
@@ -169,8 +169,8 @@ public class CartService {
         return new CartDto(lines, MoneyDto.of(subtotal), count, ready, earns ? points : null);
     }
 
-    private static String issueFor(OfferSnapshot snapshot, Viewer viewer, int quantity) {
-        String reason = OfferViewAssembler.blockReason(snapshot, viewer);
+    private static String issueFor(OfferSnapshot snapshot, Viewer viewer, int quantity, Instant now) {
+        String reason = OfferViewAssembler.blockReason(snapshot, viewer, now);
         if (reason != null) {
             return reason;
         }

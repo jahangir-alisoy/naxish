@@ -63,7 +63,7 @@ public class LoyaltyAccount extends NewAwareEntity<UUID> {
     public void apply(LedgerEntryType type, long points, LedgerEntryType reversedType, Instant now) {
         availablePoints += points;
         switch (type) {
-            case EARN_PURCHASE, EARN_TASK -> {
+            case EARN_PURCHASE, EARN_TASK, EARN_BONUS -> {
                 lifetimeEarnedPoints += points;
                 tierQualifyingPoints += points;
             }

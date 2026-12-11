@@ -53,11 +53,13 @@ public class CatalogQueryService {
     private final Clock clock;
 
     public PageResponse<OfferCardDto> search(OfferSearchCriteria criteria, Viewer viewer) {
+        Instant now = clock.instant();
         Optional<UUID> categoryId = Optional.ofNullable(criteria.category()).filter(value -> !value.isBlank())
                 .map(slug -> categories.findBySlug(slug).map(Category::getId).orElse(new UUID(0, 0)));
         List<String> tokens = criteria.q() == null ? List.of()
                 : Arrays.stream(SearchKeys.fold(criteria.q()).split(" ")).filter(token -> !token.isBlank()).toList();
         Predicate<OfferSnapshot> filter = snapshot -> snapshot.sellable()
+                && OfferViewAssembler.visibleTo(snapshot, viewer, now)
                 && (criteria.includeSoldOut() || snapshot.available() > 0)
                 && tokens.stream().allMatch(token -> snapshot.searchKey().contains(token))
                 && categoryId.map(id -> snapshot.categoryIds().contains(id)).orElse(true)
@@ -70,9 +72,13 @@ public class CatalogQueryService {
                 && (criteria.eventFrom() == null || (snapshot.eventStartsAt() != null && !snapshot.eventStartsAt().isBefore(criteria.eventFrom())))
                 && (criteria.eventTo() == null || (snapshot.eventStartsAt() != null && !snapshot.eventStartsAt().isAfter(criteria.eventTo())))
                 && (!criteria.plusOnly() || snapshot.plusOnly());
+        OfferSort sort = criteria.sort() == null ? OfferSort.RECOMMENDED : criteria.sort();
+        Comparator<OfferSnapshot> order = sort == OfferSort.RECOMMENDED
+                ? Comparator.comparing((OfferSnapshot snapshot) -> !snapshot.earlyAccessAt(now)).thenComparing(comparator(sort))
+                : comparator(sort);
         List<OfferSnapshot> matches = catalog.onSale().stream()
                 .filter(filter)
-                .sorted(comparator(criteria.sort() == null ? OfferSort.RECOMMENDED : criteria.sort()))
+                .sorted(order)
                 .toList();
         int from = Math.min(criteria.page() * criteria.size(), matches.size());
         int to = Math.min(from + criteria.size(), matches.size());
@@ -99,7 +105,11 @@ public class CatalogQueryService {
     public HomeDto home(Viewer viewer) {
         Instant now = clock.instant();
         List<OfferSnapshot> visible = catalog.onSale().stream().filter(OfferSnapshot::sellable).toList();
-        List<OfferSnapshot> available = visible.stream().filter(snapshot -> snapshot.available() > 0).toList();
+        List<OfferSnapshot> early = visible.stream().filter(snapshot -> snapshot.available() > 0 && snapshot.earlyAccessAt(now))
+                .sorted(Comparator.comparing(OfferSnapshot::earlyAccessUntil).reversed().thenComparing(snapshot -> snapshot.id().toString()))
+                .limit(SECTION_SIZE).toList();
+        List<OfferSnapshot> available = visible.stream()
+                .filter(snapshot -> snapshot.available() > 0 && OfferViewAssembler.visibleTo(snapshot, viewer, now)).toList();
         CampaignSectionDto campaign = available.stream()
                 .map(OfferSnapshot::campaign)
                 .filter(Objects::nonNull)
@@ -120,7 +130,16 @@ public class CatalogQueryService {
                 .filter(snapshot -> snapshot.endsAt().isBefore(now.plus(Duration.ofDays(10))))
                 .sorted(comparator(OfferSort.ENDING_SOON)).limit(SECTION_SIZE).toList();
         return new HomeDto(campaign, assembler.cards(popular, viewer), assembler.cards(bundles, viewer), assembler.cards(thisWeek, viewer),
-                assembler.cards(endingSoon, viewer), categories(viewer.locale()));
+                assembler.cards(endingSoon, viewer), categories(viewer.locale()), assembler.cards(early, viewer));
+    }
+
+    public List<OfferCardDto> earlyAccess(Viewer viewer) {
+        Instant now = clock.instant();
+        return assembler.cards(catalog.onSale().stream()
+                .filter(snapshot -> snapshot.sellable() && snapshot.available() > 0 && snapshot.earlyAccessAt(now))
+                .sorted(Comparator.comparing(OfferSnapshot::earlyAccessUntil).reversed().thenComparing(snapshot -> snapshot.id().toString()))
+                .limit(SECTION_SIZE)
+                .toList(), viewer);
     }
 
     @Transactional(readOnly = true)
@@ -146,8 +165,10 @@ public class CatalogQueryService {
     @Transactional(readOnly = true)
     public PartnerDetailDto partner(String slug, Viewer viewer) {
         Partner partner = partners.findBySlug(slug).filter(Partner::isActive).orElseThrow(ApiException::notFound);
+        Instant now = clock.instant();
         List<OfferSnapshot> partnerOffers = catalog.onSale().stream()
-                .filter(snapshot -> snapshot.sellable() && snapshot.partners().stream().anyMatch(ref -> ref.id().equals(partner.getId())))
+                .filter(snapshot -> snapshot.sellable() && OfferViewAssembler.visibleTo(snapshot, viewer, now)
+                        && snapshot.partners().stream().anyMatch(ref -> ref.id().equals(partner.getId())))
                 .sorted(comparator(OfferSort.RECOMMENDED))
                 .toList();
         return new PartnerDetailDto(partner.getId(), partner.slug(), partner.name(), partner.description().in(viewer.locale()),

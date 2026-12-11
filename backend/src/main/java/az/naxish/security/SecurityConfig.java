@@ -60,10 +60,11 @@ public class SecurityConfig {
                         .permissionsPolicyHeader(policy -> policy.policy("camera=(), microphone=(), geolocation=()")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/config", "/api/v1/home", "/api/v1/categories",
+                        .requestMatchers(HttpMethod.GET, "/api/v1/config", "/api/v1/home", "/api/v1/early-access", "/api/v1/categories",
                                 "/api/v1/partners", "/api/v1/partners/*", "/api/v1/offers", "/api/v1/offers/*",
                                 "/api/v1/recommendations").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/interactions").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/interactions", "/api/v1/assistant/ask").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assistant/suggestions").permitAll()
                         .requestMatchers(HttpMethod.POST, STRIPE_WEBHOOK).permitAll()
                         .requestMatchers("/api/v1/auth/complete-profile").hasAuthority(ACCOUNT_PROFILE_INCOMPLETE)
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/logout-all").authenticated()

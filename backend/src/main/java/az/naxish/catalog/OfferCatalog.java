@@ -4,8 +4,10 @@ import az.naxish.catalog.domain.Category;
 import az.naxish.catalog.domain.Offer;
 import az.naxish.catalog.domain.OfferComponent;
 import az.naxish.catalog.domain.OfferRepository;
+import az.naxish.catalog.domain.OfferVisibility;
 import az.naxish.catalog.domain.PartnerProduct;
 import az.naxish.catalog.domain.ProductType;
+import az.naxish.pricing.BusinessSettingsService;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.stereotype.Service;
@@ -34,14 +36,16 @@ public class OfferCatalog {
     private final OfferRepository offers;
     private final InventoryService inventory;
     private final OfferPricingService pricing;
+    private final BusinessSettingsService settings;
     private final TransactionTemplate readOnly;
     private final Cache<String, List<OfferSnapshot>> cache = Caffeine.newBuilder().expireAfterWrite(Duration.ofSeconds(15)).build();
 
-    public OfferCatalog(OfferRepository offers, InventoryService inventory, OfferPricingService pricing,
+    public OfferCatalog(OfferRepository offers, InventoryService inventory, OfferPricingService pricing, BusinessSettingsService settings,
                         PlatformTransactionManager transactionManager) {
         this.offers = offers;
         this.inventory = inventory;
         this.pricing = pricing;
+        this.settings = settings;
         this.readOnly = new TransactionTemplate(transactionManager);
         this.readOnly.setReadOnly(true);
     }
@@ -73,14 +77,15 @@ public class OfferCatalog {
                 .map(component -> component.product().getId())
                 .collect(Collectors.toSet());
         Map<UUID, Integer> availability = inventory.availability(productIds);
+        int earlyAccessHours = settings.membership().earlyAccessHours();
         List<OfferSnapshot> snapshots = new ArrayList<>();
         for (Offer offer : source) {
-            snapshots.add(snapshot(offer, availability, context));
+            snapshots.add(snapshot(offer, availability, context, earlyAccessHours));
         }
         return snapshots;
     }
 
-    private OfferSnapshot snapshot(Offer offer, Map<UUID, Integer> availability, PricingContext context) {
+    private OfferSnapshot snapshot(Offer offer, Map<UUID, Integer> availability, PricingContext context, int earlyAccessHours) {
         Instant now = context.now();
         List<OfferComponent> components = offer.components();
         boolean usable = !components.isEmpty() && components.stream().allMatch(component -> component.product().isUsableAt(now));
@@ -109,6 +114,8 @@ public class OfferCatalog {
                 pricing.breakdown(offer, context), usable && offer.isOnSaleAt(now), available, offer.maxPerOrder(),
                 offer.saleEndsAt(), validUntil, eventStartsAt, cities, types,
                 offer.searchKey(), offer.businessPriority(), offer.featured(), offer.publishedAt(),
-                context.bonusFor(offer.getId()), context.campaignByOffer().get(offer.getId()), components.size());
+                context.bonusFor(offer.getId()), context.campaignByOffer().get(offer.getId()), components.size(),
+                offer.visibility() == OfferVisibility.PUBLIC && earlyAccessHours > 0
+                        ? offer.saleStartsAt().plus(Duration.ofHours(earlyAccessHours)) : null);
     }
 }

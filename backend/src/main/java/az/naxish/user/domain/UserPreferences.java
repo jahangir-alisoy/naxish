@@ -54,6 +54,9 @@ public class UserPreferences extends NewAwareEntity<UUID> {
 
     private String city;
 
+    @Column(name = "deal_emails", nullable = false)
+    private boolean dealEmails = true;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -79,6 +82,11 @@ public class UserPreferences extends NewAwareEntity<UUID> {
         this.budgetMin = budgetMin;
         this.budgetMax = budgetMax;
         this.city = city;
+        this.updatedAt = now;
+    }
+
+    public void changeDealEmails(boolean enabled, Instant now) {
+        this.dealEmails = enabled;
         this.updatedAt = now;
     }
 

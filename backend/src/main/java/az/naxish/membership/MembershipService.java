@@ -73,6 +73,22 @@ public class MembershipService {
     }
 
     @Transactional
+    public PlusPeriod extendPlus(UUID userId, Duration duration, MembershipSource source, String reason) {
+        Instant now = clock.instant();
+        Membership membership = memberships.findById(userId).orElseGet(() -> Membership.free(userId, now));
+        boolean running = membership.isPlusAt(now) && membership.endsAt() != null;
+        Instant startsAt = running ? membership.endsAt() : now;
+        Instant endsAt = startsAt.plus(duration);
+        membership.grantPlus(running ? membership.source() : source, endsAt, null, reason, now);
+        memberships.save(membership);
+        return new PlusPeriod(startsAt, endsAt);
+    }
+
+    public static boolean canExtend(MembershipStatus status) {
+        return status.plan() == PlanCode.FREE || status.endsAt() != null;
+    }
+
+    @Transactional
     public int expireMemberships() {
         Instant now = clock.instant();
         List<Membership> expired = memberships.findExpiredPlus(now);

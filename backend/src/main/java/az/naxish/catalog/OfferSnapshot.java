@@ -38,7 +38,8 @@ public record OfferSnapshot(
         Instant publishedAt,
         int campaignBonusPoints,
         CampaignRef campaign,
-        int componentCount) {
+        int componentCount,
+        Instant earlyAccessUntil) {
 
     public BigDecimal sellingPrice() {
         return pricing.sellingPrice();
@@ -54,6 +55,10 @@ public record OfferSnapshot(
 
     public boolean plusOnly() {
         return visibility == OfferVisibility.PLUS_ONLY;
+    }
+
+    public boolean earlyAccessAt(Instant now) {
+        return earlyAccessUntil != null && now.isBefore(earlyAccessUntil);
     }
 
     public record CategoryRef(UUID id, String slug, LocalizedText name, String iconKey) {

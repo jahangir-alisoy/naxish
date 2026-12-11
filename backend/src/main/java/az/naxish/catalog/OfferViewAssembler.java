@@ -14,6 +14,9 @@ import az.naxish.pricing.PriceCalculator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -22,6 +25,7 @@ import java.util.Locale;
 public class OfferViewAssembler {
 
     private final BusinessSettingsService settings;
+    private final Clock clock;
 
     public List<OfferCardDto> cards(List<OfferSnapshot> snapshots, Viewer viewer) {
         int threshold = settings.pricing().lowStockThreshold();
@@ -35,8 +39,9 @@ public class OfferViewAssembler {
 
     private OfferCardDto card(OfferSnapshot snapshot, Viewer viewer, int lowStockThreshold, LoyaltySettings loyalty) {
         Locale locale = viewer.locale();
+        Instant now = clock.instant();
         String availability = snapshot.available() <= 0 ? "SOLD_OUT" : snapshot.available() <= lowStockThreshold ? "LOW_STOCK" : "AVAILABLE";
-        String blockReason = blockReason(snapshot, viewer);
+        String blockReason = blockReason(snapshot, viewer, now);
         boolean earnsPoints = viewer.has(MembershipFeature.LOYALTY_POINTS);
         Long pointsPreview = earnsPoints
                 ? PriceCalculator.maxPoints(snapshot.sellingPrice(), loyalty.pointsPerAzn(), viewer.tierMultiplier()) + snapshot.campaignBonusPoints()
@@ -50,10 +55,11 @@ public class OfferViewAssembler {
                         snapshot.primaryCategory().name().in(locale), snapshot.primaryCategory().iconKey()),
                 snapshot.partners().stream().map(partner -> new PartnerRefDto(partner.id(), partner.slug(), partner.name(), partner.demo())).toList(),
                 MoneyDto.of(snapshot.sellingPrice()), MoneyDto.of(snapshot.pricing().referenceRetail()),
-                MoneyDto.of(snapshot.pricing().savings().max(java.math.BigDecimal.ZERO)), snapshot.pricing().savingsPercent().toPlainString(),
+                MoneyDto.of(snapshot.pricing().savings().max(BigDecimal.ZERO)), snapshot.pricing().savingsPercent().toPlainString(),
                 snapshot.plusOnly(), availability, "LOW_STOCK".equals(availability) ? snapshot.available() : null,
                 snapshot.endsAt(), snapshot.eventStartsAt(), List.copyOf(snapshot.cities()),
-                blockReason == null, blockReason, viewer.isFavorite(snapshot.id()), pointsPreview, snapshot.componentCount(), campaign);
+                blockReason == null, blockReason, viewer.isFavorite(snapshot.id()), pointsPreview, snapshot.componentCount(), campaign,
+                snapshot.earlyAccessAt(now) ? snapshot.earlyAccessUntil() : null);
     }
 
     public ComponentDto component(PartnerProduct product, int quantity, Locale locale) {
@@ -68,7 +74,11 @@ public class OfferViewAssembler {
                 product.refundDeadlineHours());
     }
 
-    public static String blockReason(OfferSnapshot snapshot, Viewer viewer) {
+    public static boolean visibleTo(OfferSnapshot snapshot, Viewer viewer, Instant now) {
+        return !snapshot.earlyAccessAt(now) || viewer.has(MembershipFeature.EARLY_ACCESS);
+    }
+
+    public static String blockReason(OfferSnapshot snapshot, Viewer viewer, Instant now) {
         if (!snapshot.sellable()) {
             return "NOT_SELLABLE";
         }
@@ -77,6 +87,9 @@ public class OfferViewAssembler {
         }
         if (snapshot.plusOnly() && !viewer.has(MembershipFeature.EXCLUSIVE_OFFERS)) {
             return "PLUS_REQUIRED";
+        }
+        if (!visibleTo(snapshot, viewer, now)) {
+            return "EARLY_ACCESS";
         }
         return null;
     }

@@ -9,5 +9,6 @@ import java.math.BigDecimal;
 public record MembershipSettings(
         @NotNull @DecimalMin("0") BigDecimal plusQualifyingSpendAmount,
         @Min(1) int plusQualifyingWindowDays,
-        @Min(1) int earnedPlusDurationDays) {
+        @Min(1) int earnedPlusDurationDays,
+        @Min(0) int earlyAccessHours) {
 }

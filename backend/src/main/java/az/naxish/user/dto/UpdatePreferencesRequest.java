@@ -18,5 +18,6 @@ public record UpdatePreferencesRequest(
         @NotNull @Size(max = 9) List<UUID> preferredCategoryIds,
         @DecimalMin("0") @DecimalMax("10000") BigDecimal budgetMin,
         @DecimalMin("0") @DecimalMax("10000") BigDecimal budgetMax,
-        @Size(max = 60) String city) {
+        @Size(max = 60) String city,
+        Boolean dealEmails) {
 }

@@ -123,4 +123,11 @@ public class User extends AbstractEntity {
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
     }
+
+    public String shortName() {
+        if (firstName == null || firstName.isBlank()) {
+            return null;
+        }
+        return lastName == null || lastName.isBlank() ? firstName.strip() : firstName.strip() + " " + lastName.strip().charAt(0) + ".";
+    }
 }

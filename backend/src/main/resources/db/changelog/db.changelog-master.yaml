@@ -9,3 +9,11 @@ databaseChangeLog:
       file: db/changelog/changes/004-demo-data.sql
   - include:
       file: db/changelog/changes/005-checkout.sql
+  - include:
+      file: db/changelog/changes/006-rewards.sql
+  - include:
+      file: db/changelog/changes/007-plus-codes.sql
+  - include:
+      file: db/changelog/changes/008-early-access.sql
+  - include:
+      file: db/changelog/changes/009-assistant.sql

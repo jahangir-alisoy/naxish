@@ -3,6 +3,8 @@ package az.naxish.ops;
 import az.naxish.auth.OtpService;
 import az.naxish.auth.SessionService;
 import az.naxish.demo.DemoCatalogRefresher;
+import az.naxish.inbox.OfferAnnouncer;
+import az.naxish.loyalty.LeagueService;
 import az.naxish.membership.MembershipService;
 import az.naxish.order.OrderLifecycleService;
 import az.naxish.order.RedemptionService;
@@ -28,6 +30,8 @@ public class ScheduledJobs {
     private final OtpService otp;
     private final InteractionService interactions;
     private final BusinessSettingsService settings;
+    private final LeagueService leagues;
+    private final OfferAnnouncer announcer;
     private final ObjectProvider<DemoCatalogRefresher> demoRefresher;
 
     @Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT30S")
@@ -39,6 +43,11 @@ public class ScheduledJobs {
                 log.info("Expired {} pending orders", expired);
             }
         } while (expired == 50);
+    }
+
+    @Scheduled(fixedDelayString = "PT5M", initialDelayString = "PT20S")
+    public void announceOffers() {
+        announcer.announce();
     }
 
     @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT2M")
@@ -54,6 +63,7 @@ public class ScheduledJobs {
         log.info("Daily maintenance: memberships downgraded={}, sessions purged={}, otp purged={}, interactions purged={}",
                 membership.expireMemberships(), sessions.purgeExpired(), otp.purgeOld(),
                 interactions.purgeExpired(settings.recommendation().eventRetentionDays()));
+        leagues.payoutPreviousSeason();
         demoRefresher.ifAvailable(DemoCatalogRefresher::refresh);
     }
 }

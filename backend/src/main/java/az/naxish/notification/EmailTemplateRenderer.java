@@ -1,5 +1,6 @@
 package az.naxish.notification;
 
+import az.naxish.common.money.MoneyDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
@@ -30,6 +31,25 @@ public class EmailTemplateRenderer {
         String subject = messages.getMessage("email.changed.subject", null, locale);
         String body = messages.getMessage("email.changed.body", new Object[]{maskedNewEmail}, locale);
         return new EmailMessage(to, subject, body, layout(subject, "<p>" + escape(body) + "</p>"));
+    }
+
+    public EmailMessage dealEmail(String to, String title, MoneyDto price, MoneyDto retail, String percent, String offerUrl,
+                                  String settingsUrl, boolean early, Locale locale) {
+        String subject = messages.getMessage("email.deal.subject", new Object[]{percent, title}, locale);
+        String lead = messages.getMessage(early ? "email.deal.early" : "email.deal.intro", null, locale);
+        String cta = messages.getMessage("email.deal.cta", null, locale);
+        String manage = messages.getMessage("email.deal.manage", null, locale);
+        String priceLine = price.amount() + " " + price.currency() + "  (" + retail.amount() + " " + retail.currency() + ")";
+        String text = lead + "\n\n" + title + "\n" + priceLine + "\n\n" + cta + ": " + offerUrl + "\n\n" + manage + " " + settingsUrl;
+        String html = layout(subject, "<p>" + escape(lead) + "</p>"
+                + "<p style=\"font-size:20px;font-weight:700;margin:16px 0 4px\">" + escape(title) + "</p>"
+                + "<p style=\"margin:0 0 20px\"><b>" + escape(price.amount() + " " + price.currency()) + "</b> "
+                + "<s style=\"color:#888\">" + escape(retail.amount() + " " + retail.currency()) + "</s></p>"
+                + "<p><a href=\"" + escape(offerUrl) + "\" style=\"display:inline-block;background:#0e1116;color:#fff;padding:12px 20px;"
+                + "border-radius:999px;text-decoration:none;font-weight:600\">" + escape(cta) + "</a></p>"
+                + "<p style=\"color:#888;font-size:12px;margin-top:24px\"><a href=\"" + escape(settingsUrl) + "\" style=\"color:#888\">"
+                + escape(manage) + "</a></p>");
+        return new EmailMessage(to, subject, text, html);
     }
 
     private static String layout(String title, String content) {
