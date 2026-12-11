@@ -1,14 +1,14 @@
-name: buta
+name: naxish
 
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     environment:
-      POSTGRES_DB: ${DB_NAME:-buta}
-      POSTGRES_USER: ${DB_USER:-buta}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-buta}
+      POSTGRES_DB: ${DB_NAME:-naxish}
+      POSTGRES_USER: ${DB_USER:-naxish}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-naxish}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -18,7 +18,7 @@ services:
       retries: 20
 
   mailpit:
-    image: axllent/mailpit:v1.27
+    image: axllent/mailpit:v1.35
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
@@ -34,20 +34,19 @@ services:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       DB_HOST: db
       DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-buta}
-      DB_USER: ${DB_USER:-buta}
-      DB_PASSWORD: ${DB_PASSWORD:-buta}
+      DB_NAME: ${DB_NAME:-naxish}
+      DB_USER: ${DB_USER:-naxish}
+      DB_PASSWORD: ${DB_PASSWORD:-naxish}
       DB_SSL_MODE: disable
       SPRING_MAIL_HOST: mailpit
       APP_DEMO_MODE: ${APP_DEMO_MODE:-true}
       APP_LIQUIBASE_CONTEXTS: ${APP_LIQUIBASE_CONTEXTS:-default,demo}
       APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://localhost:8081}
       APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:5173}
-      APP_ADMIN_EMAILS: ${APP_ADMIN_EMAILS:-admin@buta.test}
       APP_OTP_PEPPER: ${APP_OTP_PEPPER:-dev-only-otp-pepper-change-me-0123456789abcdef}
       APP_IP_HASH_SECRET: ${APP_IP_HASH_SECRET:-dev-only-ip-hash-secret-change-me-0123456789}
       APP_SESSION_COOKIE_SECURE: "false"
-      APP_SESSION_COOKIE_NAME: buta_session
+      APP_SESSION_COOKIE_NAME: naxish_session
       APP_PAYMENT_PROVIDER: ${APP_PAYMENT_PROVIDER:-sandbox}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}

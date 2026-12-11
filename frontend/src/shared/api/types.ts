@@ -162,7 +162,6 @@ export interface CurrentUser {
   lastName?: string;
   phone?: string;
   status: 'PROFILE_INCOMPLETE' | 'ACTIVE' | 'SUSPENDED';
-  roles: string[];
   avatarUrl?: string;
   membership: 'FREE' | 'PLUS';
   locale: string;
@@ -280,7 +279,7 @@ export interface Order {
   cancelReason?: string;
   payment?: { id: string; provider: string; mode: string; status: string; amount: Money; refunded: Money };
   items: OrderItem[];
-  refunds: { amount: Money; initiatedBy: string; reason: string; createdAt: string }[];
+  refunds: { amount: Money; reason: string; createdAt: string }[];
   cancellable: boolean;
   awaitingPayment: boolean;
 }

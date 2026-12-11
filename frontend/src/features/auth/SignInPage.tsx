@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Mail, Shield, User } from 'lucide-react';
+import { Mail, User } from 'lucide-react';
 import { authApi, catalogApi } from '../../shared/api/endpoints';
 import { ApiError, ensureCsrfToken } from '../../shared/api/client';
 import type { FieldError, SignInResponse } from '../../shared/api/types';
@@ -141,9 +141,9 @@ export default function SignInPage() {
     });
   };
 
-  const guest = (kind: 'CUSTOMER' | 'ADMIN') =>
+  const guest = () =>
     run(async () => {
-      await finish(await authApi.guest(kind), kind === 'ADMIN' && returnTo === '/' ? '/admin' : returnTo);
+      await finish(await authApi.guest(), returnTo);
     });
 
   const changeCode = (value: string) => {
@@ -291,13 +291,9 @@ export default function SignInPage() {
                   <span>{t('auth.quickTitle')}</span>
                 </div>
                 <div className="auth-quick-actions">
-                  <button type="button" className="btn btn-secondary" onClick={() => guest('CUSTOMER')} disabled={busy}>
+                  <button type="button" className="btn btn-secondary" onClick={guest} disabled={busy}>
                     <User size={18} aria-hidden="true" />
                     {t('auth.asCustomer')}
-                  </button>
-                  <button type="button" className="btn btn-secondary" onClick={() => guest('ADMIN')} disabled={busy}>
-                    <Shield size={18} aria-hidden="true" />
-                    {t('auth.asAdmin')}
                   </button>
                 </div>
               </div>

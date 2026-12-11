@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Award, ChevronRight, Heart, LogOut, Receipt, Settings, Shield, Store } from 'lucide-react';
+import { Award, ChevronRight, Heart, LogOut, Receipt, Settings, Shield } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { UserAvatar } from './UserAvatar';
 
 export default function AccountPage() {
   const { t } = useTranslation();
-  const { user, isAdmin, isPlus, logout } = useAuth();
+  const { user, isPlus, logout } = useAuth();
   if (!user) {
     return null;
   }
@@ -41,13 +41,6 @@ export default function AccountPage() {
             <ChevronRight size={18} className="chevron" aria-hidden="true" />
           </Link>
         ))}
-        {isAdmin && (
-          <Link to="/admin">
-            <Store size={20} />
-            {t('account.adminConsole')}
-            <ChevronRight size={18} className="chevron" aria-hidden="true" />
-          </Link>
-        )}
       </nav>
       <div className="card menu-list" style={{ padding: 0, marginTop: 16 }}>
         <button type="button" onClick={() => logout()}>

@@ -1,11 +1,11 @@
 import type { ComponentType } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { RootLayout } from './RootLayout';
-import { RequireActive, RequireAdmin } from './guards';
+import { RequireActive } from './guards';
 import { PageLoader } from './PageLoader';
 import NotFoundPage from '../features/info/NotFoundPage';
 
-const RELOAD_KEY = 'buta.chunkReload';
+const RELOAD_KEY = 'naxish.chunkReload';
 
 async function loadPage(loader: () => Promise<{ default: ComponentType }>) {
   try {
@@ -59,32 +59,6 @@ export const router = createBrowserRouter([
           { path: 'account/privacy', lazy: page(() => import('../features/account/PrivacyPage')) },
           { path: 'favorites', lazy: page(() => import('../features/account/FavoritesPage')) },
           { path: 'rewards', lazy: page(() => import('../features/loyalty/LoyaltyPage')) },
-        ],
-      },
-      {
-        path: 'admin',
-        element: <RequireAdmin />,
-        children: [
-          {
-            lazy: page(() => import('../features/admin/AdminLayout')),
-            children: [
-              { index: true, element: <Navigate to="offers" replace /> },
-              { path: 'offers', lazy: page(() => import('../features/admin/offers/AdminOffersPage')) },
-              { path: 'offers/:offerId', lazy: page(() => import('../features/admin/offers/AdminOfferEditorPage')) },
-              { path: 'products', lazy: page(() => import('../features/admin/catalog/AdminProductsPage')) },
-              { path: 'products/:productId', lazy: page(() => import('../features/admin/catalog/AdminProductEditorPage')) },
-              { path: 'partners', lazy: page(() => import('../features/admin/catalog/AdminPartnersPage')) },
-              { path: 'categories', lazy: page(() => import('../features/admin/catalog/AdminCategoriesPage')) },
-              { path: 'campaigns', lazy: page(() => import('../features/admin/catalog/AdminCampaignsPage')) },
-              { path: 'loyalty', lazy: page(() => import('../features/admin/loyalty/AdminLoyaltyPage')) },
-              { path: 'users', lazy: page(() => import('../features/admin/users/AdminUsersPage')) },
-              { path: 'orders', lazy: page(() => import('../features/admin/orders/AdminOrdersPage')) },
-              { path: 'redeem', lazy: page(() => import('../features/admin/orders/AdminRedeemPage')) },
-              { path: 'settings', lazy: page(() => import('../features/admin/settings/AdminSettingsPage')) },
-              { path: 'audit', lazy: page(() => import('../features/admin/insights/AdminAuditPage')) },
-              { path: 'metrics', lazy: page(() => import('../features/admin/insights/AdminMetricsPage')) },
-            ],
-          },
         ],
       },
       { path: '*', Component: NotFoundPage },

@@ -1,7 +1,7 @@
 {
-  "name": "buta-frontend",
+  "name": "naxish-frontend",
   "private": true,
-  "version": "0.1.0",
+  "version": "5.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,23 +10,23 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@tanstack/react-query": "^5.104.3",
-    "i18next": "^26.4.7",
-    "lucide-react": "^1.59.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@tanstack/react-query": "^5.108.7",
+    "i18next": "^27.2.12",
+    "lucide-react": "^1.90.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^17.0.20",
-    "react-router": "^7.18.4",
-    "three": "^0.186.1"
+    "react-i18next": "^18.0.3",
+    "react-router": "^8.5.4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.186.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "typescript": "~6.0.3",
-    "vite": "^8.3.4"
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.2"
   }
 }

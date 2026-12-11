@@ -11,7 +11,7 @@ interface StoredAction {
   createdAt: number;
 }
 
-const KEY = 'buta.pendingAction';
+const KEY = 'naxish.pendingAction';
 const MAX_AGE_MS = 30 * 60 * 1000;
 
 export function savePendingAction(action: PendingAction, returnTo: string) {

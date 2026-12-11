@@ -229,10 +229,6 @@
   box-shadow: var(--glass-edge), var(--shadow-2);
 }
 
-.panel {
-  padding: var(--space-6);
-}
-
 .field {
   display: flex;
   flex-direction: column;
@@ -754,38 +750,6 @@ dialog.sheet::backdrop {
     transform: translateX(40px);
     opacity: 0;
   }
-}
-
-.table-wrap {
-  overflow-x: auto;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-bg-elevated);
-}
-
-table.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-small);
-}
-
-.table th,
-.table td {
-  text-align: left;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--color-border-subtle);
-  vertical-align: middle;
-}
-
-.table th {
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-sunken);
-  white-space: nowrap;
-}
-
-.table tr:last-child td {
-  border-bottom: none;
 }
 
 .divider {

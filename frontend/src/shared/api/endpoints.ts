@@ -75,7 +75,7 @@ export const authApi = {
   verify: (email: string, code: string) => api<SignInResponse>('/auth/otp/verify', { method: 'POST', body: { email, code } }),
   register: (body: { email: string; firstName: string; lastName: string; username: string; referralCode?: string }) =>
     api<SignInResponse>('/auth/register', { method: 'POST', body }),
-  guest: (kind: 'CUSTOMER' | 'ADMIN') => api<SignInResponse>('/auth/guest', { method: 'POST', body: { kind } }),
+  guest: () => api<SignInResponse>('/auth/guest', { method: 'POST' }),
   completeProfile: (body: { firstName: string; lastName: string; username: string; referralCode?: string }) =>
     api<CurrentUser>('/auth/complete-profile', { method: 'POST', body }),
   usernameAvailability: (username: string) =>

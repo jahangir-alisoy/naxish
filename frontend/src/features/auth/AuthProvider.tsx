@@ -10,7 +10,6 @@ interface AuthContextValue {
   user: CurrentUser | null;
   loading: boolean;
   isActive: boolean;
-  isAdmin: boolean;
   isPlus: boolean;
   setUser: (user: CurrentUser | null) => void;
   refresh: () => Promise<CurrentUser | null>;
@@ -83,7 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading: session.isLoading && override === undefined,
       isActive: user?.status === 'ACTIVE',
-      isAdmin: user?.status === 'ACTIVE' && user.roles.includes('ADMIN'),
       isPlus: user?.membership === 'PLUS',
       setUser,
       refresh,
