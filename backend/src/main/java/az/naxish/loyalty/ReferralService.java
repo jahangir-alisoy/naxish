@@ -2,12 +2,16 @@ package az.naxish.loyalty;
 
 import az.naxish.audit.AuditService;
 import az.naxish.auth.ReferralRegistrar;
+import az.naxish.common.config.AppProperties;
 import az.naxish.common.error.ApiException;
 import az.naxish.common.error.ErrorCode;
+import az.naxish.loyalty.domain.LedgerEntryType;
+import az.naxish.loyalty.domain.LedgerSourceType;
 import az.naxish.loyalty.domain.Referral;
 import az.naxish.loyalty.domain.ReferralRepository;
 import az.naxish.loyalty.domain.ReferralStatus;
-import az.naxish.loyalty.task.TaskEngine;
+import az.naxish.membership.MembershipFeature;
+import az.naxish.membership.MembershipService;
 import az.naxish.order.domain.Order;
 import az.naxish.pricing.BusinessSettingsService;
 import az.naxish.pricing.LoyaltySettings;
@@ -32,10 +36,11 @@ public class ReferralService implements ReferralRegistrar {
 
     private final ReferralRepository referrals;
     private final UserRepository users;
-    private final TaskEngine taskEngine;
+    private final LedgerService ledger;
+    private final MembershipService membership;
     private final BusinessSettingsService settings;
     private final AuditService audit;
-    private final az.naxish.common.config.AppProperties properties;
+    private final AppProperties properties;
     private final Clock clock;
 
     @Override
@@ -81,8 +86,11 @@ public class ReferralService implements ReferralRegistrar {
             return;
         }
         referral.qualify(order.getId(), now);
-        referrals.flush();
-        taskEngine.evaluate(referrer.getId(), now);
+        if (rules.rewardPoints() > 0 && membership.hasFeature(referrer.getId(), MembershipFeature.LOYALTY_POINTS)) {
+            ledger.post(new LedgerService.PostingRequest(referrer.getId(), LedgerEntryType.EARN_BONUS, rules.rewardPoints(),
+                    rewardKey(referral.getId()), LedgerSourceType.REFERRAL, referral.getId(), null, "ledger.referral",
+                    Map.of("name", Objects.requireNonNullElse(referee.shortName(), ""))));
+        }
     }
 
     @Transactional
@@ -93,13 +101,13 @@ public class ReferralService implements ReferralRegistrar {
         referrals.findByQualifyingOrderId(orderId)
                 .filter(referral -> referral.status() == ReferralStatus.QUALIFIED)
                 .ifPresent(referral -> {
-                    Instant qualifiedAt = referral.qualifiedAt();
                     referral.reverse(clock.instant());
-                    referrals.flush();
-                    if (qualifiedAt != null) {
-                        taskEngine.evaluate(referral.referrerUserId(), qualifiedAt);
-                    }
+                    ledger.reverse(rewardKey(referral.getId()), "ledger.referralReversal");
                 });
+    }
+
+    private static String rewardKey(UUID referralId) {
+        return "REFERRAL:" + referralId;
     }
 
     @Transactional(readOnly = true)

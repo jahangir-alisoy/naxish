@@ -12,12 +12,14 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "user_interest_profiles")
@@ -71,7 +73,7 @@ public class UserInterestProfile extends NewAwareEntity<UUID> {
         this.purchasedCategoryIds = profile.purchasedCategoryIds().stream().map(UUID::toString).toList();
         this.priceBandLow = profile.priceLow();
         this.priceBandHigh = profile.priceHigh();
-        this.priceSensitivity = BigDecimal.valueOf(profile.priceSensitivity()).setScale(2, java.math.RoundingMode.HALF_UP);
+        this.priceSensitivity = BigDecimal.valueOf(profile.priceSensitivity()).setScale(2, RoundingMode.HALF_UP);
         this.signalsCount = profile.signals();
         this.computedAt = now;
     }
@@ -81,7 +83,7 @@ public class UserInterestProfile extends NewAwareEntity<UUID> {
         categoryAffinity.forEach((key, value) -> categories.put(UUID.fromString(key), value));
         Map<UUID, Double> partners = new HashMap<>();
         partnerAffinity.forEach((key, value) -> partners.put(UUID.fromString(key), value));
-        return new InterestProfile(categories, partners, purchasedCategoryIds.stream().map(UUID::fromString).collect(java.util.stream.Collectors.toSet()),
+        return new InterestProfile(categories, partners, purchasedCategoryIds.stream().map(UUID::fromString).collect(Collectors.toSet()),
                 priceBandLow, priceBandHigh, priceSensitivity.doubleValue(), signalsCount);
     }
 

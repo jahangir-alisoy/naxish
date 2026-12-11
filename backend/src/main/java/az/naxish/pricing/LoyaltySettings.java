@@ -23,6 +23,7 @@ public record LoyaltySettings(
 
     public record Referral(@NotNull @DecimalMin("0") BigDecimal minFirstOrderAmount,
                            @Min(0) int maxRewardsPerMonth,
-                           @Min(1) int maxRefereeAccountAgeDays) {
+                           @Min(1) int maxRefereeAccountAgeDays,
+                           @Min(0) int rewardPoints) {
     }
 }

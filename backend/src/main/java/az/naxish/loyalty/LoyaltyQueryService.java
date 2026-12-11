@@ -4,6 +4,7 @@ import az.naxish.common.config.AppProperties;
 import az.naxish.common.money.MoneyDto;
 import az.naxish.common.web.PageResponse;
 import az.naxish.loyalty.domain.LedgerEntryRepository;
+import az.naxish.loyalty.domain.LedgerSourceType;
 import az.naxish.loyalty.domain.LoyaltyAccount;
 import az.naxish.loyalty.domain.LoyaltyAccountRepository;
 import az.naxish.loyalty.domain.LoyaltyTask;
@@ -12,7 +13,6 @@ import az.naxish.loyalty.domain.LoyaltyTier;
 import az.naxish.loyalty.domain.LoyaltyTierRepository;
 import az.naxish.loyalty.domain.Referral;
 import az.naxish.loyalty.domain.ReferralStatus;
-import az.naxish.loyalty.domain.TaskType;
 import az.naxish.loyalty.domain.TaskProgress;
 import az.naxish.loyalty.domain.TaskProgressRepository;
 import az.naxish.loyalty.dto.LedgerEntryDto;
@@ -25,6 +25,7 @@ import az.naxish.membership.MembershipFeature;
 import az.naxish.membership.MembershipService;
 import az.naxish.membership.MembershipStatus;
 import az.naxish.membership.QualifyingSpend;
+import az.naxish.pricing.BusinessSettingsService;
 import az.naxish.user.domain.User;
 import az.naxish.user.domain.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +55,7 @@ public class LoyaltyQueryService {
     private final MembershipService membership;
     private final ReferralService referrals;
     private final UserRepository users;
+    private final BusinessSettingsService settings;
     private final AppProperties properties;
     private final Clock clock;
 
@@ -113,14 +115,14 @@ public class LoyaltyQueryService {
     @Transactional(readOnly = true)
     public ReferralInfoDto referral(UUID userId) {
         String code = users.findById(userId).map(User::referralCode).orElse(null);
-        long reward = tasks.findByActiveTrue().stream().filter(task -> task.taskType() == TaskType.REFERRAL)
-                .mapToLong(LoyaltyTask::rewardPoints).max().orElse(0);
+        long reward = settings.loyalty().referral().rewardPoints();
         List<Referral> rows = referrals.forReferrer(userId);
         Map<UUID, User> referees = users.findAllById(rows.stream().map(Referral::refereeUserId).toList()).stream()
                 .collect(Collectors.toMap(User::getId, Function.identity()));
         String base = properties.publicBaseUrl() == null ? "" : properties.publicBaseUrl().replaceAll("/+$", "");
         return new ReferralInfoDto(code, code == null ? null : base + "/auth?ref=" + code, reward, rows.size(),
                 (int) rows.stream().filter(row -> row.status() == ReferralStatus.QUALIFIED).count(),
+                ledger.sumPoints(userId, LedgerSourceType.REFERRAL),
                 rows.stream().map(row -> new ReferralInfoDto.Entry(Optional.ofNullable(referees.get(row.refereeUserId())).map(User::shortName).orElse(null),
                         row.status().name(),
                         row.createdAt(), row.qualifiedAt())).toList());

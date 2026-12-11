@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -37,6 +38,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -68,7 +70,7 @@ public class RecommendationService {
         RecommendationSettings config = settings.recommendation();
         String variant = variantFor(viewer.userId(), config);
         RecommendationSettings.Weights weights = config.variants().stream().filter(candidate -> candidate.name().equals(variant))
-                .map(RecommendationSettings.Variant::weights).filter(java.util.Objects::nonNull).findFirst().orElse(config.weights());
+                .map(RecommendationSettings.Variant::weights).filter(Objects::nonNull).findFirst().orElse(config.weights());
         List<OfferSnapshot> eligible = catalog.onSale().stream()
                 .filter(snapshot -> OfferViewAssembler.blockReason(snapshot, viewer, now) == null)
                 .filter(snapshot -> !snapshot.id().equals(contextOfferId))
@@ -93,7 +95,7 @@ public class RecommendationService {
         int position = 0;
         for (ScoredOffer scored : ranked) {
             impressions.save(new RecommendationImpression(requestId, viewer.userId(), placement.name(), ALGORITHM_VERSION, variant,
-                    scored.offer().id(), position++, BigDecimal.valueOf(scored.score()).setScale(2, java.math.RoundingMode.HALF_UP),
+                    scored.offer().id(), position++, BigDecimal.valueOf(scored.score()).setScale(2, RoundingMode.HALF_UP),
                     scored.components(), scored.reason() == null ? null : scored.reason().code(), now));
             items.add(new RecommendationsDto.Item(assembler.card(scored.offer(), viewer),
                     scored.reason() == null ? null : scored.reason().code(), localize(scored, categoryNames), scored.exploration()));

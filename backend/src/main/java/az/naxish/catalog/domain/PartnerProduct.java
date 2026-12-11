@@ -18,6 +18,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 
 @Entity
@@ -121,7 +122,7 @@ public class PartnerProduct extends AbstractEntity {
     @Version
     private long version;
 
-    public void shiftDates(java.time.Duration shift, Instant now) {
+    public void shiftDates(Duration shift, Instant now) {
         this.validFrom = validFrom.plus(shift);
         this.validUntil = validUntil.plus(shift);
         if (eventStartsAt != null) {

@@ -1,12 +1,14 @@
 package az.naxish.recommendation;
 
 import az.naxish.catalog.OfferSnapshot;
+import az.naxish.catalog.domain.OfferType;
 import az.naxish.pricing.PriceCalculator;
 import az.naxish.pricing.RecommendationSettings;
 import az.naxish.recommendation.domain.InterestProfile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -80,7 +82,7 @@ public class RecommendationScorer {
         LoyaltyMatch best = LoyaltyMatch.NONE;
         for (LoyaltyContext.OpenTask task : loyalty.openTasks()) {
             boolean advances = switch (task.type()) {
-                case BUNDLE_PURCHASE -> offer.type() == az.naxish.catalog.domain.OfferType.BUNDLE;
+                case BUNDLE_PURCHASE -> offer.type() == OfferType.BUNDLE;
                 case NEW_CATEGORY -> !profile.purchasedCategoryIds().isEmpty()
                         && offer.categoryIds().stream().noneMatch(profile.purchasedCategoryIds()::contains);
                 case DISTINCT_PARTNERS -> offer.partners().stream().anyMatch(ref -> !task.partnersInPeriod().contains(ref.id()));
@@ -103,7 +105,7 @@ public class RecommendationScorer {
         }
         if (interest >= 50.0) {
             UUID best = offer.categoryIds().stream()
-                    .max(java.util.Comparator.comparingDouble(id -> profile.categoryAffinity().getOrDefault(id, 0.0)))
+                    .max(Comparator.comparingDouble(id -> profile.categoryAffinity().getOrDefault(id, 0.0)))
                     .orElse(offer.primaryCategory().id());
             String slug = best.equals(offer.primaryCategory().id()) ? offer.primaryCategory().slug() : "";
             return new ScoredOffer.Reason("REASON_CATEGORY_INTEREST", Map.of("categoryId", best.toString(), "category", slug));

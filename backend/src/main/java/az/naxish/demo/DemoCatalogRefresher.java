@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @ConditionalOnProperty(name = "app.demo-mode", havingValue = "true")
@@ -30,8 +31,8 @@ public class DemoCatalogRefresher {
 
     private static final Duration STALE_AFTER = Duration.ofDays(14);
     private static final Duration TARGET_AGE = Duration.ofDays(3);
-    private static final Duration EARLY_ACCESS_AGE = Duration.ofHours(6);
-    private static final List<String> EARLY_ACCESS_SLUGS = List.of("imax-premiere", "planetarium-show", "pottery-workshop");
+    private static final Map<String, Duration> EARLY_ACCESS_AGES = Map.of("imax-premiere", Duration.ofMinutes(25),
+            "planetarium-show", Duration.ofHours(5), "pottery-workshop", Duration.ofHours(17));
 
     private final PartnerProductRepository products;
     private final OfferRepository offers;
@@ -77,7 +78,8 @@ public class DemoCatalogRefresher {
         Duration window = Duration.ofHours(hours);
         boolean changed = false;
         for (Offer offer : demoOffers) {
-            if (!EARLY_ACCESS_SLUGS.contains(offer.slug()) || offer.visibility() != OfferVisibility.PUBLIC
+            Duration age = EARLY_ACCESS_AGES.get(offer.slug());
+            if (age == null || offer.visibility() != OfferVisibility.PUBLIC
                     || !offer.saleEndsAt().isAfter(now.plus(window))) {
                 continue;
             }
@@ -85,7 +87,7 @@ public class DemoCatalogRefresher {
             if (!offer.saleStartsAt().isAfter(now) && until.isAfter(now.plus(window.dividedBy(2)))) {
                 continue;
             }
-            offer.restartSale(now.minus(EARLY_ACCESS_AGE), now);
+            offer.restartSale(now.minus(age), now);
             entityManager.createNativeQuery("update offers set plus_announced_at = null, public_announced_at = null where id = :id")
                     .setParameter("id", offer.getId())
                     .executeUpdate();

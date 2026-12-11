@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
@@ -106,7 +107,7 @@ public class OfferAnnouncer {
             Locale locale = Locale.forLanguageTag(recipient.locale());
             emails.send(templates.dealEmail(recipient.email(), snapshot.title().in(locale), MoneyDto.of(snapshot.sellingPrice()),
                     MoneyDto.of(snapshot.pricing().referenceRetail()), snapshot.pricing().savingsPercent().stripTrailingZeros().toPlainString(),
-                    base + "/offers/" + snapshot.slug(), base + "/settings", early, locale));
+                    base + "/offers/" + snapshot.slug(), base + "/account/settings", early, locale));
             sent++;
         }
         if (sent > 0) {
@@ -115,7 +116,7 @@ public class OfferAnnouncer {
     }
 
     private static Map<String, String> params(OfferSnapshot snapshot) {
-        return Map.of("percent", snapshot.pricing().savingsPercent().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString(),
+        return Map.of("percent", snapshot.pricing().savingsPercent().setScale(0, RoundingMode.HALF_UP).toPlainString(),
                 "price", snapshot.sellingPrice().toPlainString());
     }
 

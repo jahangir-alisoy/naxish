@@ -4,7 +4,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,7 +29,7 @@ public class Favorite implements Persistable<Favorite.Key> {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    @jakarta.persistence.Transient
+    @Transient
     private boolean fresh = true;
 
     public Favorite(UUID userId, UUID offerId, Instant createdAt) {
@@ -44,8 +47,8 @@ public class Favorite implements Persistable<Favorite.Key> {
         return fresh;
     }
 
-    @jakarta.persistence.PostLoad
-    @jakarta.persistence.PostPersist
+    @PostLoad
+    @PostPersist
     void markPersisted() {
         fresh = false;
     }

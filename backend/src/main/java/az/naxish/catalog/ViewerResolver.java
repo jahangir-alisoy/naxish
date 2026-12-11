@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
@@ -34,7 +35,7 @@ public class ViewerResolver {
                 .flatMap(account -> tiers.findById(account.tierCode()))
                 .map(LoyaltyTier::earnMultiplier)
                 .orElse(BigDecimal.ONE);
-        Set<java.util.UUID> favoriteIds = favorites.findByUser(principal.userId()).stream()
+        Set<UUID> favoriteIds = favorites.findByUser(principal.userId()).stream()
                 .map(Favorite::offerId)
                 .collect(Collectors.toSet());
         return new Viewer(principal.userId(), membership.current(principal.userId()), multiplier, favoriteIds, LocaleContextHolder.getLocale());
