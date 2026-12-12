@@ -42,7 +42,7 @@ export function RootLayout() {
         <AppShell>
           <Outlet />
         </AppShell>
-        <ScrollRestoration />
+        <ScrollRestoration getKey={(location) => (location.key === 'default' ? location.pathname : location.key)} />
       </AuthProvider>
     </PreferencesProvider>
   );
