@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigation } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Moon, Search, ShoppingBag, Sun } from 'lucide-react';
+import { Moon, Search, ShoppingBag, Sun } from '../design-system/icons';
 import { NotificationBell } from '../features/inbox/NotificationBell';
 import { PlusPill } from '../features/plus/PlusPill';
 import { BrandMark } from '../design-system/components/BrandMark';

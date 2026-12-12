@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, ChevronRight, Crown, Gift, Heart, LogOut, MessageCircleQuestion, Receipt, Settings, Shield, Star, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, ChevronRight, Crown, Gift, Heart, LogOut, MessageCircleQuestion, Receipt, Settings, Shield, Star, Trophy, Users, type IconComponent } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import { formatDate } from '../../shared/format';
 import { useAuth } from '../auth/AuthProvider';
@@ -11,8 +11,8 @@ import { UserAvatar } from './UserAvatar';
 interface Tile {
   to: string;
   label: string;
-  icon: LucideIcon;
-  tone: string;
+  icon: IconComponent;
+  gold?: boolean;
 }
 
 export function VerifiedBadge({ size = 20 }: { size?: number }) {
@@ -32,14 +32,14 @@ export default function AccountPage() {
     return null;
   }
   const tiles: Tile[] = [
-    { to: '/orders', label: t('nav.orders'), icon: Receipt, tone: 'blue' },
-    { to: '/favorites', label: t('nav.favorites'), icon: Heart, tone: 'pink' },
-    { to: '/rewards', label: t('nav.loyalty'), icon: Star, tone: 'amber' },
-    { to: '/league', label: t('nav.league'), icon: Trophy, tone: 'orange' },
-    { to: '/referral', label: t('referral.short'), icon: Users, tone: 'violet' },
-    { to: '/plus', label: isPlus ? t('plus.gift') : t('common.plus'), icon: isPlus ? Gift : Crown, tone: 'gold' },
-    { to: '/ai/chat', label: t('nav.help'), icon: MessageCircleQuestion, tone: 'teal' },
-    { to: '/account/settings', label: t('nav.settingsShort'), icon: Settings, tone: 'slate' },
+    { to: '/orders', label: t('nav.orders'), icon: Receipt },
+    { to: '/favorites', label: t('nav.favorites'), icon: Heart },
+    { to: '/rewards', label: t('nav.loyalty'), icon: Star },
+    { to: '/league', label: t('nav.league'), icon: Trophy },
+    { to: '/referral', label: t('referral.short'), icon: Users },
+    { to: '/plus', label: isPlus ? t('plus.gift') : t('common.plus'), icon: isPlus ? Gift : Crown, gold: true },
+    { to: '/ai/chat', label: t('nav.help'), icon: MessageCircleQuestion },
+    { to: '/account/settings', label: t('nav.settingsShort'), icon: Settings },
   ];
   const data = summary.data;
   return (
@@ -85,10 +85,10 @@ export default function AccountPage() {
         </Link>
       )}
       <nav className="hub-grid" aria-label={t('nav.account')}>
-        {tiles.map(({ to, label, icon: Icon, tone }, index) => (
-          <Link key={to} to={to} className={`hub-tile tone-${tone}`} style={{ animationDelay: `${index * 35}ms` }}>
+        {tiles.map(({ to, label, icon: Icon, gold }, index) => (
+          <Link key={to} to={to} className={`hub-tile${gold ? ' is-gold' : ''}`} style={{ animationDelay: `${index * 35}ms` }}>
             <span className="hub-icon">
-              <Icon size={22} aria-hidden="true" />
+              <Icon size={22} weight="duotone" aria-hidden="true" />
             </span>
             <span className="hub-label">{label}</span>
           </Link>

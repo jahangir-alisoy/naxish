@@ -41,7 +41,9 @@
     "requestId": "Request ID: {{id}}",
     "loadMore": "Load more",
     "continue": "Continue",
-    "share": "Share"
+    "share": "Share",
+    "showAll": "Show all",
+    "showLess": "Show less"
   },
   "nav": {
     "home": "Home",
@@ -302,7 +304,8 @@
       "UNDER_REVIEW": "Under review",
       "REJECTED": "Not eligible",
       "REVERSED": "Reversed"
-    }
+    },
+    "completed": "Completed"
   },
   "forYou": {
     "title": "For you",
@@ -439,7 +442,21 @@
   },
   "league": {
     "name": "{{tier}} league",
-    "you": "You"
+    "you": "You",
+    "yourSpot": "Your spot",
+    "toNext": "{{points}} pts to next place",
+    "toPodium": "{{points}} pts to the podium",
+    "leading": "You're in the lead",
+    "inPrizes": "You're in the prize zone",
+    "how": "How it works",
+    "step1Title": "Earn points",
+    "step1Text": "Purchases, tasks and daily check-ins",
+    "step2Title": "Climb the ranking",
+    "step2Text": "Compete with {{tier}} members all month",
+    "step3Title": "Win bonus points",
+    "step3Text": "Top 3 at month end: {{prizes}} pts",
+    "reset": "A new season starts on the 1st of every month",
+    "podiumShort": "{{points}} to podium"
   },
   "tiers": {
     "BRONZE": "Bronze",

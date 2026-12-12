@@ -13,12 +13,16 @@ server:
     encoding:
       charset: UTF-8
       force: true
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json,text/plain
+    min-response-size: 1KB
 
 spring:
   application:
     name: naxish
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:naxish}?sslmode=${DB_SSL_MODE:prefer}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:naxish}?sslmode=${DB_SSL_MODE:prefer}&reWriteBatchedInserts=true
     username: ${DB_USER:naxish}
     password: ${DB_PASSWORD:naxish}
     hikari:
@@ -31,6 +35,10 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 32
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     contexts: ${APP_LIQUIBASE_CONTEXTS:default,demo}

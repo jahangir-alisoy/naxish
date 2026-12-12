@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Bell } from 'lucide-react';
+import { Bell } from '../../design-system/icons';
 import { useAuth } from '../auth/AuthProvider';
 import { useInbox } from './useInbox';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Check, Flame, Gift, Lock } from 'lucide-react';
+import { Check, Flame, Gift, Lock } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import { Burst } from '../../design-system/components/Burst';
 import { Skeleton, errorMessage } from '../../design-system/components/States';
@@ -60,7 +60,7 @@ export function CheckInCard() {
               aria-label={t('rewards.dayPoints', { day: index + 1, points })}
             >
               <span className="day-dot">
-                {done ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : bonus ? <Gift size={18} aria-hidden="true" /> : `+${points}`}
+                {done ? <Check size={18} aria-hidden="true" /> : bonus ? <Gift size={18} aria-hidden="true" /> : `+${points}`}
               </span>
               {today && celebrate > 0 && <Burst key={celebrate} />}
             </li>

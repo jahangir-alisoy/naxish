@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Info } from 'lucide-react';
+import { Info } from '../icons';
 
 export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);

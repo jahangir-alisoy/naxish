@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Coins, Crown, Gem, Gift, Sparkles, Ticket, Timer, Trophy, Wallet, X } from 'lucide-react';
+import { Coins, Crown, Gem, Gift, Sparkles, Ticket, Timer, Trophy, Wallet, X } from '../../design-system/icons';
 import { accountApi, catalogApi, commerceApi } from '../../shared/api/endpoints';
 import type { Money, PromoPreview } from '../../shared/api/types';
 import { formatDate, formatMoney } from '../../shared/format';
@@ -73,7 +73,7 @@ function PerkGrid() {
       {PERKS.map(({ key, icon: Icon }, index) => (
         <li key={key} className={`perk perk-${key}`} style={{ animationDelay: `${index * 60}ms` }}>
           <span className="perk-icon">
-            <Icon size={20} aria-hidden="true" />
+            <Icon size={21} weight="duotone" aria-hidden="true" />
           </span>
           <span className="perk-label">{t(`plus.perks.${key}`)}</span>
         </li>
@@ -394,7 +394,7 @@ export default function PlusPage() {
         <section className="plus-hero">
           <span className="plus-hero-aurora" aria-hidden="true" />
           <span className="plus-medal" aria-hidden="true">
-            <Crown size={30} strokeWidth={2.2} />
+            <Crown size={30} />
           </span>
           <h1 className="plus-hero-title">{t('plus.title')}</h1>
           {price && (

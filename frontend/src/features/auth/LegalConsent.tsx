@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Download } from 'lucide-react';
+import { Download } from '../../design-system/icons';
 import { Sheet } from '../../design-system/components/Sheet';
 import { downloadLegalDocument, legalDocument, type LegalKind } from '../info/legal';
 

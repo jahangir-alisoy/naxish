@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CircleAlert, Search } from 'lucide-react';
+import { CircleAlert, Search } from '../icons';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../shared/api/client';
 

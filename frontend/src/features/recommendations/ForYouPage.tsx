@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Crown, Sparkles } from 'lucide-react';
+import { ArrowUp, Crown, Sparkles } from '../../design-system/icons';
 import { accountApi, assistantApi, catalogApi } from '../../shared/api/endpoints';
 import { CardGridSkeleton, EmptyState, ErrorState, errorMessage } from '../../design-system/components/States';
 import { useToast } from '../../design-system/components/Toast';
 import { useAuth } from '../auth/AuthProvider';
 import { preferencesUpdate } from '../account/preferencesUpdate';
 import { RecommendedOffers } from '../catalog/OfferCollection';
-import { AiOrb } from '../assistant/AiOrb';
+import { AiMark } from '../assistant/AiMark';
 
 function ConsentPrompt() {
   const { t } = useTranslation();
@@ -57,7 +57,7 @@ function AskBar() {
       <Link to="/ai/chat" className="ask-bar">
         <span>{t('assistant.placeholder')}</span>
         <span className="ask-send" aria-hidden="true">
-          <ArrowUp size={18} strokeWidth={2.6} />
+          <ArrowUp size={18} />
         </span>
       </Link>
       {suggestions.data && suggestions.data.length > 0 && (
@@ -86,7 +86,7 @@ export default function ForYouPage() {
     <div className="container page ai-page">
       <section className="ai-hero">
         <span className="ai-hero-aurora" aria-hidden="true" />
-        <AiOrb size={84} />
+        <AiMark size={76} variant="glyph" />
         <h1 className="ai-title">{t('assistant.name')}</h1>
         <AskBar />
       </section>

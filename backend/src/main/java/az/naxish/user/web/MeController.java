@@ -100,7 +100,7 @@ public class MeController {
                                              HttpServletRequest http, HttpServletResponse response) {
         SessionService.IssuedSession session = emailChange.confirm(user, request.code(), http.getHeader(HttpHeaders.USER_AGENT),
                 http.getRemoteAddr(), LocaleContextHolder.getLocale());
-        cookies.write(response, session.token());
+        cookies.write(http, response, session.token());
         return accounts.currentUser(user.userId());
     }
 }

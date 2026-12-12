@@ -404,6 +404,8 @@ export interface League {
   tierName: string;
   myRank?: number;
   myScore: number;
+  nextGap?: number;
+  podiumGap?: number;
   prizes: number[];
   players: number;
   entries: LeagueEntry[];

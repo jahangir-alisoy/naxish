@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../design-system/icons';
 import type { OfferCard as Offer, RecommendationItem, Recommendations } from '../../shared/api/types';
 import { OfferCard } from './OfferCard';
 import { reasonText } from './reasons';

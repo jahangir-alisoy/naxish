@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Heart } from 'lucide-react';
+import { Heart } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import { useAuth } from '../auth/AuthProvider';
 import { useToast } from '../../design-system/components/Toast';
@@ -44,7 +44,7 @@ export function FavoriteButton({ offerId, favorite }: { offerId: string; favorit
       aria-pressed={active}
       aria-label={active ? t('offer.unfavorite') : t('offer.favorite')}
     >
-      <Heart size={20} fill={active ? 'currentColor' : 'none'} />
+      <Heart size={20} weight={active ? 'fill' : 'regular'} />
     </button>
   );
 }

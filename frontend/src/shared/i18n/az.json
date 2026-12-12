@@ -41,7 +41,9 @@
     "requestId": "Sorğu nömrəsi: {{id}}",
     "loadMore": "Daha çox göstər",
     "continue": "Davam et",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "showAll": "Hamısı",
+    "showLess": "Gizlət"
   },
   "nav": {
     "home": "Ana səhifə",
@@ -302,7 +304,8 @@
       "UNDER_REVIEW": "Yoxlanılır",
       "REJECTED": "Uyğun deyil",
       "REVERSED": "Ləğv edildi"
-    }
+    },
+    "completed": "Tamamlanıb"
   },
   "forYou": {
     "title": "Sizin üçün",
@@ -438,7 +441,21 @@
   },
   "league": {
     "name": "{{tier}} liqası",
-    "you": "Siz"
+    "you": "Siz",
+    "yourSpot": "Sizin yeriniz",
+    "toNext": "Növbəti yerə {{points}} xal",
+    "toPodium": "Podiuma {{points}} xal",
+    "leading": "Liderlik sizdədir",
+    "inPrizes": "Mükafat zonasındasınız",
+    "how": "Necə işləyir?",
+    "step1Title": "Xal qazanın",
+    "step1Text": "Alış, tapşırıq və gündəlik check-in",
+    "step2Title": "Yüksəlin",
+    "step2Text": "Ay boyu {{tier}} üzvləri ilə yarışın",
+    "step3Title": "Mükafat qazanın",
+    "step3Text": "Ay sonunda ilk 3 yer: {{prizes}} xal",
+    "reset": "Hər ayın 1-də yeni mövsüm başlayır",
+    "podiumShort": "Podiuma {{points}}"
   },
   "tiers": {
     "BRONZE": "Bürünc",

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../../design-system/icons';
 import { catalogApi } from '../../shared/api/endpoints';
 import { formatMoney } from '../../shared/format';
 import { track } from './track';

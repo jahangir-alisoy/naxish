@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Calendar, Lock, Sparkle, Timer } from 'lucide-react';
+import { Calendar, Lock, Sparkle, Timer } from '../../design-system/icons';
 import type { OfferCard as Offer } from '../../shared/api/types';
 import { formatDateTime, formatMoney, formatPercent } from '../../shared/format';
 import { leftLabel, remaining, useNow } from '../../shared/useCountdown';

@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Crown, Lock, Timer, Users } from 'lucide-react';
+import { ArrowUp, Coins, Crown, Lock, Ranking, Timer, Trophy, Users } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
-import type { LeagueEntry } from '../../shared/api/types';
+import type { League, LeagueEntry } from '../../shared/api/types';
 import { formatMonth, formatNumber } from '../../shared/format';
 import { leftLabel, remaining, useNow } from '../../shared/useCountdown';
 import { ErrorState } from '../../design-system/components/States';
@@ -35,6 +35,91 @@ function Podium({ entries, prizes }: { entries: LeagueEntry[]; prizes: number[] 
         );
       })}
     </ol>
+  );
+}
+
+function YourSpot({ data }: { data: League }) {
+  const { t } = useTranslation();
+  if (!data.myRank) {
+    return null;
+  }
+  const prize = data.prizes[data.myRank - 1];
+  const target = data.podiumGap ? data.myScore + data.podiumGap : data.myScore;
+  const progress = target > 0 ? Math.min(100, (data.myScore / target) * 100) : 0;
+  return (
+    <section className={`league-you${prize ? ' is-prize' : ''}`}>
+      <div className="league-you-top">
+        <span className="league-you-rank">
+          <small>#</small>
+          {data.myRank}
+        </span>
+        <div className="league-you-copy">
+          <span className="league-you-label">{t('league.yourSpot')}</span>
+          <strong className="league-you-score">
+            {formatNumber(data.myScore)} <span>{t('rewards.points')}</span>
+          </strong>
+        </div>
+        {prize ? <span className="league-you-prize">+{prize}</span> : null}
+      </div>
+      <div className="league-you-bar" aria-hidden="true">
+        <span style={{ width: `${prize ? 100 : progress}%` }} />
+      </div>
+      <div className="league-you-goals">
+        {data.myRank === 1 ? (
+          <span className="league-goal is-lead">
+            <Crown size={15} weight="fill" aria-hidden="true" />
+            {t('league.leading')}
+          </span>
+        ) : (
+          data.nextGap != null && (
+            <span className="league-goal">
+              <ArrowUp size={14} aria-hidden="true" />
+              {t('league.toNext', { points: formatNumber(data.nextGap) })}
+            </span>
+          )
+        )}
+        {prize && data.myRank > 1 ? (
+          <span className="league-goal is-prize">
+            <Trophy size={15} weight="fill" aria-hidden="true" />
+            {t('league.inPrizes')}
+          </span>
+        ) : data.podiumGap != null ? (
+          <span className="league-goal">
+            <Trophy size={15} weight="duotone" aria-hidden="true" />
+            {t('league.toPodium', { points: formatNumber(data.podiumGap) })}
+          </span>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks({ tierName, prizes }: { tierName: string; prizes: number[] }) {
+  const { t } = useTranslation();
+  const steps = [
+    { Icon: Coins, title: t('league.step1Title'), text: t('league.step1Text') },
+    { Icon: Ranking, title: t('league.step2Title'), text: t('league.step2Text', { tier: tierName }) },
+    { Icon: Trophy, title: t('league.step3Title'), text: t('league.step3Text', { prizes: prizes.map((prize) => `+${prize}`).join(' · ') }) },
+  ];
+  return (
+    <section className="section league-how">
+      <h2 className="section-title section-gap">{t('league.how')}</h2>
+      <ol className="how-steps">
+        {steps.map(({ Icon, title, text }, index) => (
+          <li key={title} className="how-step">
+            <span className="how-step-icon">
+              <Icon size={22} weight="duotone" aria-hidden="true" />
+              <span className="how-step-num">{index + 1}</span>
+            </span>
+            <span className="how-step-copy">
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="league-reset">{t('league.reset')}</p>
+    </section>
   );
 }
 
@@ -103,6 +188,7 @@ export default function LeaguePage() {
         </section>
       ) : (
         <>
+          <YourSpot data={data} />
           <Podium entries={data.entries} prizes={data.prizes} />
           {rest.length > 0 && (
             <ol className="standings">
@@ -113,6 +199,7 @@ export default function LeaguePage() {
           )}
         </>
       )}
+      <HowItWorks tierName={data.tierName} prizes={data.prizes} />
     </div>
   );
 }

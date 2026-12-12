@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Coins, Crown, Lock, LoaderCircle } from 'lucide-react';
+import { Coins, Crown, Lock, LoaderCircle } from '../../design-system/icons';
 import { commerceApi } from '../../shared/api/endpoints';
 import type { Quote } from '../../shared/api/types';
 import { formatMoney, formatNumber } from '../../shared/format';

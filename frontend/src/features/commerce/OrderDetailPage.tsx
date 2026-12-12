@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, LoaderCircle, Lock } from 'lucide-react';
+import { ArrowLeft, Check, LoaderCircle, Lock } from '../../design-system/icons';
 import { commerceApi } from '../../shared/api/endpoints';
 import type { Order } from '../../shared/api/types';
 import { formatDate, formatDateTime, formatMoney } from '../../shared/format';
@@ -105,7 +105,7 @@ export default function OrderDetailPage() {
       {celebrate && paid ? (
         <section className="order-success" aria-live="polite">
           <span className="order-success-mark">
-            <Check size={34} strokeWidth={3} aria-hidden="true" />
+            <Check size={34} aria-hidden="true" />
           </span>
           <h1 className="page-title">{t('checkout.successTitle')}</h1>
           <span className="caption muted">{t('orders.orderNumber', { number: data.orderNumber })}</span>

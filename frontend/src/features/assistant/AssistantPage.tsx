@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowUp, LifeBuoy } from 'lucide-react';
+import { ArrowRight, ArrowUp, LifeBuoy } from '../../design-system/icons';
 import { assistantApi } from '../../shared/api/endpoints';
 import type { AssistantReply } from '../../shared/api/types';
 import { errorMessage } from '../../design-system/components/States';
 import { useAuth } from '../auth/AuthProvider';
-import { AiOrb } from './AiOrb';
+import { AiMark } from './AiMark';
 
 interface Message {
   id: number;
@@ -111,7 +111,7 @@ export default function AssistantPage() {
   return (
     <div className="container page chat-page">
       <header className="chat-head">
-        <AiOrb size={40} thinking={thinking} />
+        <AiMark size={40} thinking={thinking} />
         <div className="chat-head-copy">
           <h1 className="chat-title">{t('assistant.name')}</h1>
           <span className="chat-status">
@@ -123,7 +123,7 @@ export default function AssistantPage() {
       <ol className="chat-log" aria-live="polite">
         {messages.map((message) => (
           <li key={message.id} className={`msg-row msg-row-${message.from}`}>
-            {message.from === 'bot' && <AiOrb size={28} />}
+            {message.from === 'bot' && <AiMark size={28} />}
             <div className={`msg msg-${message.from}`}>
               <p>{message.greeting ? t('assistant.greeting') : message.text}</p>
               {message.ticket && (
@@ -148,7 +148,7 @@ export default function AssistantPage() {
         ))}
         {thinking && (
           <li className="msg-row msg-row-bot">
-            <AiOrb size={28} thinking />
+            <AiMark size={28} thinking />
             <div className="msg msg-bot typing" aria-label={t('assistant.thinking')}>
               <span />
               <span />
@@ -180,7 +180,7 @@ export default function AssistantPage() {
           autoComplete="off"
         />
         <button type="submit" className="chat-send" disabled={!input.trim() || thinking} aria-label={t('assistant.send')}>
-          <ArrowUp size={20} strokeWidth={2.6} aria-hidden="true" />
+          <ArrowUp size={20} aria-hidden="true" />
         </button>
       </form>
     </div>

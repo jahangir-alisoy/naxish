@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '../icons';
 
 export function CopyButton({ value, label }: { value: string; label?: string }) {
   const { t } = useTranslation();

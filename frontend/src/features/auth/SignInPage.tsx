@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Mail, User } from 'lucide-react';
+import { Mail, User } from '../../design-system/icons';
 import { authApi, catalogApi } from '../../shared/api/endpoints';
 import { ApiError, ensureCsrfToken } from '../../shared/api/client';
 import type { FieldError, SignInResponse } from '../../shared/api/types';

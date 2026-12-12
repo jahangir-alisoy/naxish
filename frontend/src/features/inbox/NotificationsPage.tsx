@@ -2,14 +2,14 @@ import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Bell, CheckCheck, Flame, Gem, Gift, Settings, Timer, Trophy, type LucideIcon } from 'lucide-react';
+import { Bell, CheckCheck, Flame, Gem, Gift, Settings, Timer, Trophy, type IconComponent } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import type { Inbox, InboxItem } from '../../shared/api/types';
 import { formatMoney, formatMonth, relativeTime } from '../../shared/format';
 import { EmptyState, ErrorState, Skeleton } from '../../design-system/components/States';
 import { useInbox } from './useInbox';
 
-const ICONS: Record<InboxItem['kind'], LucideIcon> = {
+const ICONS: Record<InboxItem['kind'], IconComponent> = {
   EARLY_ACCESS: Timer,
   EXCLUSIVE: Gem,
   SUPER_DEAL: Flame,
@@ -103,7 +103,7 @@ export default function NotificationsPage() {
               <li key={item.id} style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
                 <button type="button" className={`inbox-item kind-${item.kind.toLowerCase()}${item.read ? '' : ' is-unread'}`} onClick={() => open(item)}>
                   <span className="inbox-icon">
-                    <Icon size={20} aria-hidden="true" />
+                    <Icon size={21} weight="duotone" aria-hidden="true" />
                   </span>
                   <span className="inbox-copy">
                     <strong>{title(t, item)}</strong>

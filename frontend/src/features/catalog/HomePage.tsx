@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Award, ChevronRight, Crown, Timer } from 'lucide-react';
+import { Award, ChevronRight, Crown, Timer } from '../../design-system/icons';
 import { catalogApi } from '../../shared/api/endpoints';
 import { CardGridSkeleton, ErrorState } from '../../design-system/components/States';
 import { CategoryIcon } from '../../design-system/components/CategoryIcon';

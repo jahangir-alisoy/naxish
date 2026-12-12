@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Award, ScrollText, Sparkles, Ticket } from 'lucide-react';
+import { Award, ScrollText, Sparkles, Ticket } from '../../design-system/icons';
 import { InfoPage } from './InfoPage';
 
 export default function HowItWorksPage() {

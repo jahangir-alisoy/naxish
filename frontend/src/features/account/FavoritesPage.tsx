@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Heart } from 'lucide-react';
+import { Heart } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../../design-system/components/States';
 import { OfferGrid } from '../catalog/OfferCollection';

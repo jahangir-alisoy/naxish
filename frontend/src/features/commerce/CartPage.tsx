@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ShoppingBag, Trash2, TriangleAlert } from 'lucide-react';
+import { ShoppingBag, Trash2, TriangleAlert } from '../../design-system/icons';
 import { commerceApi } from '../../shared/api/endpoints';
 import type { Cart, CartLine } from '../../shared/api/types';
 import { formatMoney } from '../../shared/format';

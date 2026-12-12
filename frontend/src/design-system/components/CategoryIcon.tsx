@@ -1,4 +1,4 @@
-import { BookOpen, Bus, Drama, Film, Frame, Landmark, Music, Palette, Sparkles, Tag } from 'lucide-react';
+import { BookOpen, Bus, Drama, Film, Frame, Landmark, Music, Palette, Sparkles, Tag } from '../icons';
 
 const ICONS = {
   film: Film,

@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 public record LeagueDto(boolean available, String season, Instant endsAt, String tier, String tierName, Integer myRank, long myScore,
-                        List<Integer> prizes, int players, List<Entry> entries) {
+                        Long nextGap, Long podiumGap, List<Integer> prizes, int players, List<Entry> entries) {
 
     public record Entry(int rank, String name, String initials, long score, boolean me) {
     }

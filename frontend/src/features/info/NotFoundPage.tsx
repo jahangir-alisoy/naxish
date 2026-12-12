@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Compass } from 'lucide-react';
+import { Compass } from '../../design-system/icons';
 import { EmptyState } from '../../design-system/components/States';
 
 export default function NotFoundPage() {

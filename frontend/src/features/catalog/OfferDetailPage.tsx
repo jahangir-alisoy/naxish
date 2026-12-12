@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Award, Calendar, Clock, Crown, MapPin, ShoppingBag, Ticket } from 'lucide-react';
+import { ArrowLeft, Award, Calendar, Clock, Crown, MapPin, ShoppingBag, Ticket } from '../../design-system/icons';
 import { catalogApi } from '../../shared/api/endpoints';
 import { ApiError } from '../../shared/api/client';
 import type { OfferComponent, OfferDetail } from '../../shared/api/types';

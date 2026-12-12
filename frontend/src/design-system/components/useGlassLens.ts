@@ -1,11 +1,23 @@
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 
-const DRAG_THRESHOLD = 4;
+const DRAG_THRESHOLD = 6;
+
+interface Segment {
+  left: number;
+  width: number;
+  clientLeft: number;
+  clientRight: number;
+}
 
 interface Gesture {
   pointerId: number;
   startX: number;
   dragging: boolean;
+  segments: Segment[];
+  origin: number;
+  hovered: number;
+  frame: number;
+  x: number;
 }
 
 function segmentsOf(track: HTMLElement | null): HTMLElement[] {
@@ -14,18 +26,37 @@ function segmentsOf(track: HTMLElement | null): HTMLElement[] {
     : [];
 }
 
-function segmentAt(segments: HTMLElement[], clientX: number): number {
-  let nearest = 0;
-  let nearestDistance = Number.POSITIVE_INFINITY;
+function nearest(segments: Segment[], clientX: number): number {
+  let best = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
   segments.forEach((segment, index) => {
-    const rect = segment.getBoundingClientRect();
-    const distance = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
-    if (distance < nearestDistance) {
-      nearest = index;
-      nearestDistance = distance;
+    const distance = clientX < segment.clientLeft ? segment.clientLeft - clientX : clientX > segment.clientRight ? clientX - segment.clientRight : 0;
+    if (distance < bestDistance) {
+      best = index;
+      bestDistance = distance;
     }
   });
-  return nearest;
+  return best;
+}
+
+function measure(track: HTMLElement): { segments: Segment[]; origin: number } {
+  const box = track.getBoundingClientRect();
+  const origin = box.left + track.clientLeft - track.scrollLeft;
+  const segments = segmentsOf(track).map((element) => {
+    const rect = element.getBoundingClientRect();
+    return { left: element.offsetLeft, width: element.offsetWidth, clientLeft: rect.left, clientRight: rect.right };
+  });
+  return { segments, origin };
+}
+
+function tick() {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    try {
+      navigator.vibrate(6);
+    } catch {
+      return;
+    }
+  }
 }
 
 export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSelect: (index: number) => void) {
@@ -38,8 +69,11 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
   const [ready, setReady] = useState(false);
 
   const place = useCallback((left: number, width: number) => {
-    lensRef.current?.style.setProperty('--lens-x', `${left}px`);
-    lensRef.current?.style.setProperty('--lens-w', `${width}px`);
+    const lens = lensRef.current;
+    if (lens) {
+      lens.style.setProperty('--lens-x', `${left}px`);
+      lens.style.setProperty('--lens-w', `${width}px`);
+    }
   }, []);
 
   const placeOn = useCallback(
@@ -73,22 +107,30 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const follow = (clientX: number) => {
-    const track = trackRef.current;
-    const segments = segmentsOf(track);
-    if (!track || segments.length === 0) {
+  const apply = () => {
+    const current = gesture.current;
+    if (!current) {
       return;
     }
-    const index = segmentAt(segments, clientX);
-    const width = segments[index].offsetWidth;
-    const origin = track.getBoundingClientRect().left + track.clientLeft - track.scrollLeft;
-    const first = segments[0].offsetLeft;
+    current.frame = 0;
+    const { segments, origin, x } = current;
+    if (segments.length === 0) {
+      return;
+    }
+    const index = nearest(segments, x);
+    const width = segments[index].width;
+    const first = segments[0].left;
     const last = segments[segments.length - 1];
-    const left = Math.min(Math.max(clientX - origin - width / 2, first), last.offsetLeft + last.offsetWidth - width);
+    const left = Math.min(Math.max(x - origin - width / 2, first), last.left + last.width - width);
     place(left, width);
-    if (index !== hovered) {
-      segments[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (index !== current.hovered) {
+      current.hovered = index;
       setHovered(index);
+      tick();
+      const track = trackRef.current;
+      if (track && track.scrollWidth > track.clientWidth) {
+        segmentsOf(track)[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     }
   };
 
@@ -98,6 +140,9 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
       return;
     }
     gesture.current = null;
+    if (current.frame) {
+      cancelAnimationFrame(current.frame);
+    }
     if (!current.dragging) {
       return;
     }
@@ -111,7 +156,7 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
       placeOn(selectedIndex);
       return;
     }
-    const index = segmentAt(segmentsOf(track), event.clientX);
+    const index = nearest(current.segments, event.clientX);
     suppressClick.current = true;
     placeOn(index);
     if (index !== selectedIndex) {
@@ -125,7 +170,7 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
       if (event.button !== 0 || !event.isPrimary) {
         return;
       }
-      gesture.current = { pointerId: event.pointerId, startX: event.clientX, dragging: false };
+      gesture.current = { pointerId: event.pointerId, startX: event.clientX, dragging: false, segments: [], origin: 0, hovered: -1, frame: 0, x: event.clientX };
     },
     onPointerMove: (event: PointerEvent<T>) => {
       const current = gesture.current;
@@ -136,11 +181,18 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
         if (Math.abs(event.clientX - current.startX) < DRAG_THRESHOLD) {
           return;
         }
-        current.dragging = true;
-        trackRef.current?.setPointerCapture(event.pointerId);
+        const track = trackRef.current;
+        if (!track) {
+          return;
+        }
+        Object.assign(current, measure(track), { dragging: true });
+        track.setPointerCapture(event.pointerId);
         setDragging(true);
       }
-      follow(event.clientX);
+      current.x = event.clientX;
+      if (!current.frame) {
+        current.frame = requestAnimationFrame(apply);
+      }
     },
     onPointerUp: (event: PointerEvent<T>) => end(event, true),
     onPointerCancel: (event: PointerEvent<T>) => end(event, false),
@@ -168,5 +220,5 @@ export function useGlassLens<T extends HTMLElement>(selectedIndex: number, onSel
 
   const trackClassName = ['lens-track', selectedIndex >= 0 && 'has-selection', dragging && 'is-dragging', ready && 'is-ready'].filter(Boolean).join(' ');
 
-  return { trackRef, lensRef, hovered, trackClassName, handlers, select, guard };
+  return { trackRef, lensRef, hovered, dragging, trackClassName, handlers, select, guard };
 }

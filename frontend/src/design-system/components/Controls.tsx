@@ -1,5 +1,5 @@
 import { useRef, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from '../icons';
 import { useTranslation } from 'react-i18next';
 import { useGlassLens } from './useGlassLens';
 

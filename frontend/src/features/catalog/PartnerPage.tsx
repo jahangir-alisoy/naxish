@@ -1,7 +1,7 @@
 import { useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Globe, MapPin } from 'lucide-react';
+import { Globe, MapPin } from '../../design-system/icons';
 import { catalogApi } from '../../shared/api/endpoints';
 import { ApiError } from '../../shared/api/client';
 import { EmptyState, ErrorState } from '../../design-system/components/States';

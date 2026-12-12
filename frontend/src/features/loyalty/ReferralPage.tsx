@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Gift } from 'lucide-react';
+import { Gift } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import { formatDate, formatNumber } from '../../shared/format';
 import { CopyButton } from '../../design-system/components/CopyButton';
@@ -38,7 +38,7 @@ export default function ReferralPage() {
       <section className="referral-hero">
         <span className="referral-art" aria-hidden="true">
           <span className="referral-orbit" />
-          <Gift size={34} />
+          <Gift size={36} weight="duotone" />
         </span>
         <h1 className="referral-title">{t('referral.title')}</h1>
         <div className="referral-reward">

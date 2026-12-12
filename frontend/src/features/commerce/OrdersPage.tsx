@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Receipt } from 'lucide-react';
+import { ChevronRight, Receipt } from '../../design-system/icons';
 import { commerceApi } from '../../shared/api/endpoints';
 import { formatDate, formatMoney } from '../../shared/format';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../../design-system/components/States';

@@ -1,4 +1,4 @@
-import { Crown } from 'lucide-react';
+import { Crown } from '../../design-system/icons';
 import { apiUrl } from '../../shared/api/client';
 import { useAuth } from '../auth/AuthProvider';
 

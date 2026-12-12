@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfFilter;
@@ -34,17 +35,24 @@ public class SecurityConfig {
     private static final String CONTENT_SECURITY_POLICY = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionService sessionService, SessionCookies cookies,
-                                                   ProblemResponseWriter writer, AppProperties properties) throws Exception {
+    public CookieCsrfTokenRepository csrfTokenRepository(AppProperties properties) {
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookiePath("/");
         csrfRepository.setCookieCustomizer(cookie -> cookie.sameSite(properties.session().cookieSameSite()).secure(properties.session().cookieSecure()));
+        return csrfRepository;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionService sessionService, SessionCookies cookies,
+                                                   ProblemResponseWriter writer, AppProperties properties,
+                                                   CookieCsrfTokenRepository csrfRepository) throws Exception {
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource(properties)))
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfRepository)
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+                        .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy())
                         .ignoringRequestMatchers(STRIPE_WEBHOOK))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(form -> form.disable())

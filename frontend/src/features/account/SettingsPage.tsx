@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, Upload } from 'lucide-react';
+import { BadgeCheck, Upload } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import { ApiError } from '../../shared/api/client';
 import type { FieldError } from '../../shared/api/types';

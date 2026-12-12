@@ -63,7 +63,7 @@ public class AuthController {
     public SignInResponse verify(@Valid @RequestBody OtpVerifyRequest request, HttpServletRequest http, HttpServletResponse response) {
         SignInService.SignInResult result = signIn.verify(request.email(), request.code(), http.getHeader(HttpHeaders.USER_AGENT),
                 http.getRemoteAddr(), LocaleContextHolder.getLocale());
-        cookies.write(response, result.sessionToken());
+        cookies.write(http, response, result.sessionToken());
         return result.response();
     }
 
@@ -72,14 +72,14 @@ public class AuthController {
     public SignInResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http, HttpServletResponse response) {
         SignInService.SignInResult result = registration.register(request, http.getHeader(HttpHeaders.USER_AGENT), http.getRemoteAddr(),
                 LocaleContextHolder.getLocale());
-        cookies.write(response, result.sessionToken());
+        cookies.write(http, response, result.sessionToken());
         return result.response();
     }
 
     @PostMapping("/guest")
     public SignInResponse guest(HttpServletRequest http, HttpServletResponse response) {
         SignInService.SignInResult result = guestSignIn.signIn(http.getHeader(HttpHeaders.USER_AGENT), http.getRemoteAddr());
-        cookies.write(response, result.sessionToken());
+        cookies.write(http, response, result.sessionToken());
         return result.response();
     }
 
@@ -95,15 +95,15 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@AuthenticationPrincipal AuthenticatedUser user, HttpServletResponse response) {
+    public void logout(@AuthenticationPrincipal AuthenticatedUser user, HttpServletRequest http, HttpServletResponse response) {
         sessions.revoke(user.sessionId(), "LOGOUT");
-        cookies.clear(response);
+        cookies.clear(http, response);
     }
 
     @PostMapping("/logout-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logoutAll(@AuthenticationPrincipal AuthenticatedUser user, HttpServletResponse response) {
+    public void logoutAll(@AuthenticationPrincipal AuthenticatedUser user, HttpServletRequest http, HttpServletResponse response) {
         sessions.revokeAll(user.userId(), "LOGOUT_ALL");
-        cookies.clear(response);
+        cookies.clear(http, response);
     }
 }

@@ -49,7 +49,7 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function api<T>(path: string, options: RequestOptions = {}, retried = false): Promise<T> {
   const method = options.method ?? 'GET';
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -77,6 +77,11 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   if (!response.ok) {
     const problem = (payload ?? {}) as Record<string, unknown>;
     const code = typeof problem.code === 'string' ? problem.code : 'INTERNAL_ERROR';
+    if (response.status === 403 && code === 'CSRF_INVALID' && !retried) {
+      csrfToken = null;
+      await api('/auth/session').catch(() => undefined);
+      return api<T>(path, options, true);
+    }
     if (response.status === 401 && unauthorizedHandler) {
       unauthorizedHandler();
     }

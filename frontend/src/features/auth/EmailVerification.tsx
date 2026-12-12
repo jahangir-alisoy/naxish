@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MailCheck } from 'lucide-react';
+import { MailCheck } from '../../design-system/icons';
 import { authApi } from '../../shared/api/endpoints';
 import { OtpInput } from '../../design-system/components/Controls';
 import { errorMessage } from '../../design-system/components/States';

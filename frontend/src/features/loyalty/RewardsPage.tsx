@@ -2,13 +2,14 @@ import { Link } from 'react-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Check, ChevronRight, Crown, Gift, Trophy, Users } from 'lucide-react';
+import { Check, CheckCheck, ChevronRight, Crown, Gift, Trophy, Users } from '../../design-system/icons';
 import { accountApi } from '../../shared/api/endpoints';
 import type { LedgerEntry, LoyaltySummary, LoyaltyTask } from '../../shared/api/types';
 import { formatDate, formatNumber } from '../../shared/format';
 import { useCountUp } from '../../shared/useCountUp';
 import { ErrorState, Skeleton } from '../../design-system/components/States';
 import { InfoTip } from '../../design-system/components/InfoTip';
+import { Collapsible, DisclosureButton, useDisclosure } from '../../design-system/components/Collapsible';
 import { PageLoader } from '../../app/PageLoader';
 import { Achievements } from './Achievements';
 import { CheckInCard } from './CheckInCard';
@@ -45,18 +46,26 @@ function QuickCards() {
     <div className="quick-cards">
       <Link to="/league" className="quick-card quick-league">
         <span className="quick-icon">
-          <Trophy size={20} aria-hidden="true" />
+          <Trophy size={21} weight="duotone" aria-hidden="true" />
         </span>
         <span className="quick-value">{league.data?.myRank ? `#${league.data.myRank}` : '—'}</span>
         <span className="quick-label">{league.data ? t('league.name', { tier: league.data.tierName }) : t('nav.league')}</span>
+        {league.data?.myRank && (
+          <span className="quick-sub">
+            {league.data.podiumGap != null
+              ? t('league.podiumShort', { points: formatNumber(league.data.podiumGap) })
+              : `+${league.data.prizes[league.data.myRank - 1] ?? 0}`}
+          </span>
+        )}
         <ChevronRight size={16} className="quick-chevron" aria-hidden="true" />
       </Link>
       <Link to="/referral" className="quick-card quick-referral">
         <span className="quick-icon">
-          <Users size={20} aria-hidden="true" />
+          <Users size={21} weight="duotone" aria-hidden="true" />
         </span>
         <span className="quick-value">+{referral.data?.rewardPoints ?? 50}</span>
         <span className="quick-label">{t('referral.short')}</span>
+        <span className="quick-sub">{t('referral.perFriend')}</span>
         <ChevronRight size={16} className="quick-chevron" aria-hidden="true" />
       </Link>
     </div>
@@ -69,7 +78,7 @@ function TaskRow({ task }: { task: LoyaltyTask }) {
   const percent = Math.min(100, (task.progress / Math.max(1, task.target)) * 100);
   return (
     <li className={`task${done ? ' is-done' : ''}`}>
-      <span className="task-icon">{done ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <Gift size={18} aria-hidden="true" />}</span>
+      <span className="task-icon">{done ? <Check size={18} aria-hidden="true" /> : <Gift size={18} aria-hidden="true" />}</span>
       <div className="task-body">
         <div className="task-top">
           <strong className="task-title">{task.title}</strong>
@@ -93,28 +102,61 @@ function TaskRow({ task }: { task: LoyaltyTask }) {
   );
 }
 
+function isDone(task: LoyaltyTask): boolean {
+  return task.status === 'COMPLETED' || task.awarded;
+}
+
 function Tasks() {
   const { t } = useTranslation();
   const tasks = useQuery({ queryKey: ['loyalty', 'tasks'], queryFn: accountApi.tasks });
+  const done = useDisclosure();
   if (tasks.isLoading) {
     return <Skeleton height={140} radius={20} />;
   }
   if (!tasks.data || tasks.data.length === 0) {
     return null;
   }
+  const active = tasks.data.filter((task) => !isDone(task));
+  const completed = tasks.data.filter(isDone);
   return (
     <section className="section">
-      <h2 className="section-title section-gap">{t('loyalty.tasks')}</h2>
-      <ul className="task-list">
-        {tasks.data.map((task) => (
-          <TaskRow key={task.id} task={task} />
-        ))}
-      </ul>
+      <div className="section-header">
+        <h2 className="section-title">{t('loyalty.tasks')}</h2>
+        {active.length > 0 && <span className="badge badge-soft">{active.length}</span>}
+      </div>
+      {active.length > 0 && (
+        <ul className="task-list">
+          {active.map((task) => (
+            <TaskRow key={task.id} task={task} />
+          ))}
+        </ul>
+      )}
+      {completed.length > 0 && (
+        <div className="task-done">
+          <DisclosureButton
+            variant="row"
+            open={done.open}
+            id={done.id}
+            onToggle={done.toggle}
+            icon={<CheckCheck size={18} aria-hidden="true" />}
+            label={t('loyalty.completed')}
+            meta={completed.length}
+          />
+          <Collapsible open={done.open} id={done.id}>
+            <ul className="task-list task-list-done">
+              {completed.map((task) => (
+                <TaskRow key={task.id} task={task} />
+              ))}
+            </ul>
+          </Collapsible>
+        </div>
+      )}
     </section>
   );
 }
 
 const TIER_NAMES = ['BRONZE', 'SILVER', 'GOLD'];
+const LEDGER_PREVIEW = 4;
 
 function entryText(t: TFunction, entry: LedgerEntry, taskTitles: Map<string, string>): string {
   const params: Record<string, unknown> = { ...entry.params };
@@ -138,32 +180,43 @@ function Ledger() {
   });
   const tasks = useQuery({ queryKey: ['loyalty', 'tasks'], queryFn: accountApi.tasks });
   const taskTitles = new Map((tasks.data ?? []).map((task) => [task.code, task.title]));
+  const more = useDisclosure();
   const entries = ledger.data?.pages.flatMap((page) => page.items) ?? [];
   if (entries.length === 0) {
     return null;
   }
+  const row = (entry: LedgerEntry) => (
+    <li key={entry.id} className="ledger-row">
+      <div className="ledger-copy">
+        <span>{entryText(t, entry, taskTitles)}</span>
+        <span className="caption tertiary">{formatDate(entry.createdAt)}</span>
+      </div>
+      <strong className={entry.points >= 0 ? 'ledger-plus' : 'ledger-minus'}>
+        {entry.points > 0 ? '+' : ''}
+        {formatNumber(entry.points)}
+      </strong>
+    </li>
+  );
+  const rest = entries.slice(LEDGER_PREVIEW);
   return (
     <section className="section">
-      <h2 className="section-title section-gap">{t('loyalty.history')}</h2>
-      <ul className="ledger">
-        {entries.map((entry) => (
-          <li key={entry.id} className="ledger-row">
-            <div className="ledger-copy">
-              <span>{entryText(t, entry, taskTitles)}</span>
-              <span className="caption tertiary">{formatDate(entry.createdAt)}</span>
-            </div>
-            <strong className={entry.points >= 0 ? 'ledger-plus' : 'ledger-minus'}>
-              {entry.points > 0 ? '+' : ''}
-              {formatNumber(entry.points)}
-            </strong>
-          </li>
-        ))}
-      </ul>
-      {ledger.hasNextPage && (
-        <button type="button" className="btn btn-secondary btn-block section-gap-top" onClick={() => ledger.fetchNextPage()} disabled={ledger.isFetchingNextPage}>
-          {t('common.loadMore')}
-        </button>
-      )}
+      <div className="section-header">
+        <h2 className="section-title">{t('loyalty.history')}</h2>
+        {rest.length > 0 && <DisclosureButton open={more.open} id={more.id} onToggle={more.toggle} />}
+      </div>
+      <div className="ledger">
+        <ul className="ledger-list">{entries.slice(0, LEDGER_PREVIEW).map(row)}</ul>
+        {rest.length > 0 && (
+          <Collapsible open={more.open} id={more.id}>
+            <ul className="ledger-list ledger-rest">{rest.map(row)}</ul>
+            {ledger.hasNextPage && (
+              <button type="button" className="ledger-more" onClick={() => ledger.fetchNextPage()} disabled={ledger.isFetchingNextPage}>
+                {t('common.loadMore')}
+              </button>
+            )}
+          </Collapsible>
+        )}
+      </div>
     </section>
   );
 }
@@ -173,7 +226,7 @@ function Locked() {
   return (
     <section className="points-hero points-hero-locked tier-gold">
       <span className="plus-medal" aria-hidden="true">
-        <Crown size={28} strokeWidth={2.2} />
+        <Crown size={28} />
       </span>
       <div className="points-hero-value">0</div>
       <div className="points-hero-label">{t('rewards.points')}</div>
@@ -207,8 +260,8 @@ export default function RewardsPage() {
       {plus ? <PointsHero summary={summary.data} /> : <Locked />}
       <CheckInCard />
       <QuickCards />
-      <Achievements />
       {plus && <Tasks />}
+      <Achievements />
       {plus && <Ledger />}
     </div>
   );

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowDownUp, Search, SlidersHorizontal } from '../../design-system/icons';
 import { catalogApi, type OfferQuery } from '../../shared/api/endpoints';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../../design-system/components/States';
 import { Sheet } from '../../design-system/components/Sheet';

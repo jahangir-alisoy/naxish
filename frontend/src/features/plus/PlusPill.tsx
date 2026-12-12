@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Crown } from 'lucide-react';
+import { Crown } from '../../design-system/icons';
 import { useAuth } from '../auth/AuthProvider';
 
 export function PlusPill() {
@@ -11,7 +11,7 @@ export function PlusPill() {
   }
   return (
     <Link to="/plus" className="plus-pill">
-      <Crown size={15} strokeWidth={2.4} aria-hidden="true" />
+      <Crown size={15} aria-hidden="true" />
       <span>{t('plus.get')}</span>
     </Link>
   );

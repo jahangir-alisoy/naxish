@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Share2 } from 'lucide-react';
+import { Check, Share2 } from '../icons';
 
 export function ShareButton({ text, url, className = 'btn btn-primary btn-sm' }: { text: string; url: string; className?: string }) {
   const { t } = useTranslation();

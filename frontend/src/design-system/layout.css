@@ -102,7 +102,7 @@
   height: 34px;
   border-radius: 50%;
   object-fit: cover;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
+  background: linear-gradient(150deg, #d23a55, #8e1631);
   color: #fff;
   display: grid;
   place-items: center;
@@ -124,34 +124,40 @@
 
 .tab-bar {
   position: fixed;
-  left: max(10px, var(--safe-left));
-  right: max(10px, var(--safe-right));
-  bottom: calc(var(--safe-bottom) + 6px);
+  left: max(12px, var(--safe-left));
+  right: max(12px, var(--safe-right));
+  bottom: calc(var(--safe-bottom) + 8px);
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
   padding: 5px;
   --lens-inset: 5px;
-  border-radius: 30px;
+  border-radius: 32px;
   border: 1px solid var(--lg-border);
+  background-color: var(--tabbar-fill);
   background-image: var(--lg-sheen);
   box-shadow: var(--lg-rim), var(--shadow-3);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 .tab-bar > a {
   position: relative;
   min-width: 0;
-  height: calc(var(--tabbar-height) - 18px);
+  height: calc(var(--tabbar-height) - 10px);
   padding: 0 2px;
-  border-radius: 24px;
+  border-radius: 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10.5px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--color-text-tertiary);
   transition: color var(--dur-fast);
   -webkit-tap-highlight-color: transparent;
@@ -170,25 +176,25 @@
   transform: none;
 }
 
+.tab-bar.is-dragging > .glass-lens {
+  --lens-sx: 1.14;
+  --lens-sy: 1.34;
+}
+
 .tab-icon {
+  position: relative;
   display: grid;
   place-items: center;
-  transform-origin: 50% 70%;
-  transition: transform 420ms var(--ease-spring), filter var(--dur-base) var(--ease-out);
+  transform-origin: 50% 60%;
+  transition: transform 340ms var(--ease-spring);
 }
 
 .tab-bar > a:active .tab-icon {
-  transform: scale(0.88);
+  transform: scale(0.9);
 }
 
 .tab-bar > a.is-under-lens .tab-icon {
-  transform: translateY(-3px) scale(1.34);
-  filter: drop-shadow(0 6px 8px var(--color-accent-soft));
-  animation: lens-pop 520ms var(--ease-spring);
-}
-
-.tab-bar > a.is-under-lens .tab-label {
-  transform: translateY(1px) scale(1.08);
+  transform: translateY(-2px) scale(1.24);
 }
 
 .tab-label {
@@ -196,153 +202,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: transform 360ms var(--ease-spring);
+  transition: transform 340ms var(--ease-spring);
 }
 
-@keyframes lens-pop {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  40% {
-    transform: translateY(-5px) scale(1.46) rotate(-7deg);
-  }
-  70% {
-    transform: translateY(-2px) scale(1.28) rotate(3deg);
-  }
-  100% {
-    transform: translateY(-3px) scale(1.34);
-  }
-}
-
-.tab-bar > a.tab-orb {
-  justify-content: flex-end;
-  padding-bottom: 4px;
-  overflow: visible;
-}
-
-.tab-bar.orb-selected:not(.is-dragging) > .glass-lens {
-  opacity: 0;
-}
-
-.orb {
-  position: relative;
-  flex-shrink: 0;
-  width: var(--orb, 56px);
-  height: var(--orb, 56px);
-  display: grid;
-  place-items: center;
-  transition: transform 460ms var(--ease-spring);
-}
-
-.tab-orb .orb {
-  position: absolute;
-  top: -30px;
-  left: 50%;
-  margin-left: calc(var(--orb, 56px) / -2);
-}
-
-.orb-glow {
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, #ff5c74, #f2b55a, #a78bfa, #5b8cff, #ff5c74);
-  filter: blur(12px);
-  opacity: 0.55;
-  animation: orb-spin 7s linear infinite;
-  will-change: transform;
-}
-
-.orb-core {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 50%;
-  color: #fff;
-  background: #1a0f1f;
-  box-shadow: 0 10px 22px -8px rgba(180, 35, 60, 0.7);
-}
-
-.tab-orb .orb-core {
-  box-shadow: 0 0 0 3px var(--color-bg-solid), 0 10px 22px -8px rgba(180, 35, 60, 0.7);
-}
-
-.orb.is-thinking .orb-core::before {
-  animation-duration: 1.4s;
-}
-
-.orb.is-thinking .orb-glow {
-  opacity: 0.95;
-  animation-duration: 2s;
-}
-
-.orb-core::before {
-  content: '';
-  position: absolute;
-  inset: -30%;
-  background: conic-gradient(from 90deg, #b4233c, #ff5c74, #f2b55a, #a78bfa, #5b8cff, #b4233c);
-  animation: orb-spin 6s linear infinite;
-  will-change: transform;
-}
-
-.orb-core::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
-    radial-gradient(90% 70% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 60%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -2px 6px rgba(0, 0, 0, 0.25);
-}
-
-.orb-core > svg {
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-  animation: orb-twinkle 3.2s var(--ease-out) infinite;
-}
-
-.tab-orb.active .orb-glow {
-  opacity: 0.9;
-  inset: -9px;
-}
-
-.tab-orb.active .tab-label,
-.tab-orb.is-under-lens .tab-label {
-  background: linear-gradient(90deg, #ff5c74, #f2b55a 50%, #a78bfa);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.tab-orb.is-under-lens .orb {
-  transform: translateY(-4px) scale(1.12);
-}
-
-.tab-orb:active .orb {
-  transform: scale(0.92);
-}
-
-@keyframes orb-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orb-twinkle {
-  0%,
-  70%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  80% {
-    transform: scale(1.18) rotate(-12deg);
-  }
-  90% {
-    transform: scale(0.96) rotate(6deg);
-  }
+.tab-bar > a.is-under-lens .tab-label {
+  transform: translateY(2px) scale(1.06);
 }
 
 .app-footer {
@@ -1118,8 +982,8 @@
 }
 
 .tab-bar .cart-count {
-  top: 2px;
-  right: calc(50% - 22px);
+  top: -5px;
+  right: -9px;
 }
 
 @media (max-width: 959px) {
@@ -2165,9 +2029,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orb-glow,
-  .orb-core::before,
-  .orb-core > svg,
   .plus-pill::after,
   .bell.has-unread svg {
     animation: none;
