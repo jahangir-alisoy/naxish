@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -95,7 +95,7 @@ export default function CheckoutPage() {
   const { user } = useAuth();
   const [points, setPoints] = useState(0);
   const requested = useDebounced(points, 220);
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const attempt = useRef<{ points: number; key: string } | null>(null);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const quote = useQuery({
@@ -105,7 +105,6 @@ export default function CheckoutPage() {
     staleTime: 0,
   });
 
-  useEffect(() => setIdempotencyKey(crypto.randomUUID()), [points]);
   useEffect(() => {
     if (quote.data && points > quote.data.points.maxRedeemable) {
       setPoints(snapper(quote.data)(points));
@@ -139,7 +138,10 @@ export default function CheckoutPage() {
     setError(null);
     setPlacing(true);
     try {
-      const result = await commerceApi.checkout(points, idempotencyKey);
+      if (attempt.current?.points !== points) {
+        attempt.current = { points, key: crypto.randomUUID() };
+      }
+      const result = await commerceApi.checkout(points, attempt.current.key);
       void queryClient.invalidateQueries({ queryKey: ['cart'] });
       void queryClient.invalidateQueries({ queryKey: ['loyalty'] });
       if (result.redirectUrl) {
@@ -151,7 +153,7 @@ export default function CheckoutPage() {
       navigate(`/orders/${result.order.id}`, { replace: true, state: { placed: true } });
     } catch (failure) {
       setError(errorMessage(failure, t('errors.generic')));
-      setIdempotencyKey(crypto.randomUUID());
+      attempt.current = null;
       void quote.refetch();
       void queryClient.invalidateQueries({ queryKey: ['cart'] });
       setPlacing(false);
