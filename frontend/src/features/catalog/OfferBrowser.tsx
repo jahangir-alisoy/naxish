@@ -21,7 +21,6 @@ type FilterDraft = Record<FilterKey, string>;
 
 interface OfferBrowserProps {
   title: string;
-  subtitle?: string;
   preset?: OfferQuery;
   defaultSort?: string;
   showCategoryChips?: boolean;
@@ -33,7 +32,7 @@ function readDraft(params: URLSearchParams): FilterDraft {
   return Object.fromEntries(FILTER_KEYS.map((key) => [key, params.get(key) ?? ''])) as FilterDraft;
 }
 
-export function OfferBrowser({ title, subtitle, preset = {}, defaultSort = 'RECOMMENDED', showCategoryChips = false, showTypeFilter = true, header }: OfferBrowserProps) {
+export function OfferBrowser({ title, preset = {}, defaultSort = 'RECOMMENDED', showCategoryChips = false, showTypeFilter = true, header }: OfferBrowserProps) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('q') ?? '');
@@ -119,7 +118,6 @@ export function OfferBrowser({ title, subtitle, preset = {}, defaultSort = 'RECO
     <div className="container page">
       <header className="page-header">
         <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="muted">{subtitle}</p>}
         {header}
       </header>
       <div className="toolbar">

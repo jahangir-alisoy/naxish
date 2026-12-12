@@ -1,14 +1,17 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Upload } from 'lucide-react';
+import { BadgeCheck, Upload } from 'lucide-react';
 import { accountApi } from '../../shared/api/endpoints';
 import { ApiError } from '../../shared/api/client';
 import type { FieldError } from '../../shared/api/types';
-import { Field, OtpInput, Segmented } from '../../design-system/components/Controls';
+import { Field, OtpInput, Segmented, Switch } from '../../design-system/components/Controls';
+import { InfoTip } from '../../design-system/components/InfoTip';
 import { errorMessage } from '../../design-system/components/States';
 import { useToast } from '../../design-system/components/Toast';
 import { useAuth } from '../auth/AuthProvider';
 import { useAppearance } from './useAppearance';
+import { preferencesUpdate } from './preferencesUpdate';
 import { UserAvatar } from './UserAvatar';
 import { EmailVerification } from '../auth/EmailVerification';
 import type { ThemeChoice } from '../../app/PreferencesProvider';
@@ -173,7 +176,10 @@ function EmailSection() {
       <p className="small">
         {user?.email}{' '}
         {user?.emailVerified ? (
-          <span className="badge badge-success">{t('account.emailVerified')}</span>
+          <span className="badge badge-success">
+            <BadgeCheck size={13} aria-hidden="true" />
+            {t('account.emailVerified')}
+          </span>
         ) : (
           <span className="badge badge-warning">{t('account.emailNotVerified')}</span>
         )}
@@ -217,6 +223,39 @@ function EmailSection() {
   );
 }
 
+function DealEmailsRow() {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const preferences = useQuery({ queryKey: ['preferences'], queryFn: accountApi.preferences });
+  const [busy, setBusy] = useState(false);
+  if (!preferences.data) {
+    return null;
+  }
+  const change = async (value: boolean) => {
+    setBusy(true);
+    try {
+      const current = await accountApi.preferences();
+      queryClient.setQueryData(['preferences'], await accountApi.updatePreferences(preferencesUpdate(current, { dealEmails: value })));
+    } catch (failure) {
+      toast.show(errorMessage(failure, t('errors.generic')), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="settings-row">
+      <span className="row" style={{ gap: 4 }}>
+        {t('account.dealEmails')}
+        <InfoTip label={t('account.dealEmails')}>
+          <span>{t('account.dealEmailsText')}</span>
+        </InfoTip>
+      </span>
+      <Switch checked={preferences.data.dealEmails} label={t('account.dealEmails')} disabled={busy} onChange={change} />
+    </div>
+  );
+}
+
 function AppearanceSection() {
   const { t } = useTranslation();
   const { theme, language, changeTheme, changeLanguage } = useAppearance();
@@ -249,6 +288,7 @@ function AppearanceSection() {
             ]}
           />
         </div>
+        <DealEmailsRow />
       </div>
     </section>
   );

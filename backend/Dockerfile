@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:27-jdk-alpine AS build
 WORKDIR /workspace
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle gradle
@@ -6,10 +6,10 @@ RUN chmod +x gradlew && ./gradlew --no-daemon -q dependencies > /dev/null
 COPY src src
 RUN ./gradlew --no-daemon -q bootJar && cp build/libs/app.jar app.jar
 
-FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S buta && adduser -S -G buta -u 10001 buta
+FROM eclipse-temurin:27-jre-alpine
+RUN addgroup -S naxish && adduser -S -G naxish -u 10001 naxish
 WORKDIR /app
-COPY --from=build --chown=buta:buta /workspace/app.jar app.jar
+COPY --from=build --chown=naxish:naxish /workspace/app.jar app.jar
 USER 10001
 ENV SPRING_PROFILES_ACTIVE=prod \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom" \

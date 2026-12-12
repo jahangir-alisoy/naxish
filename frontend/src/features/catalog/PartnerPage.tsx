@@ -48,7 +48,6 @@ export default function PartnerPage() {
           {data.logoPath && <img className="partner-logo" src={data.logoPath} alt="" />}
           <div className="stack" style={{ gap: 6 }}>
             <h1 className="page-title">{data.name}</h1>
-            <p className="muted">{data.description}</p>
             <div className="row wrap small muted">
               <span className="row" style={{ gap: 6 }}>
                 <MapPin size={16} aria-hidden="true" />

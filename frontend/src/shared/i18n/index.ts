@@ -6,7 +6,7 @@ import { setApiLanguage } from '../api/client';
 
 export type Language = 'az' | 'en';
 
-const STORAGE_KEY = 'buta.locale';
+const STORAGE_KEY = 'naxish.locale';
 
 function storedLanguage(): Language | null {
   try {

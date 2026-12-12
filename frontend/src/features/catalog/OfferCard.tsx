@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Calendar, Sparkle } from 'lucide-react';
+import { Calendar, Lock, Sparkle, Timer } from 'lucide-react';
 import type { OfferCard as Offer } from '../../shared/api/types';
 import { formatDateTime, formatMoney, formatPercent } from '../../shared/format';
+import { leftLabel, remaining, useNow } from '../../shared/useCountdown';
 import { CategoryIcon } from '../../design-system/components/CategoryIcon';
 import { FavoriteButton } from './FavoriteButton';
 
@@ -24,19 +25,42 @@ export function AvailabilityBadge({ offer }: { offer: Offer }) {
   return null;
 }
 
+export function EarlyBadge({ until }: { until?: string }) {
+  const { t } = useTranslation();
+  const now = useNow(60_000);
+  const left = remaining(until, now);
+  if (!left) {
+    return null;
+  }
+  return (
+    <span className="badge badge-early">
+      <Timer size={12} aria-hidden="true" />
+      {leftLabel(t, left)}
+    </span>
+  );
+}
+
 export function OfferCard({ offer, reason, recommendationRequestId, onOpen }: OfferCardProps) {
   const { t } = useTranslation();
   const hasSaving = Number(offer.savings.amount) > 0;
+  const locked = offer.purchaseBlockReason === 'EARLY_ACCESS';
   return (
-    <article className="offer-card">
+    <article className={`offer-card${offer.earlyAccessUntil ? ' is-early' : ''}${locked ? ' is-locked' : ''}`}>
       <div className="offer-media">
         {offer.imagePath && <img src={offer.imagePath} alt="" loading="lazy" decoding="async" />}
         <div className="offer-media-badges">
+          {offer.earlyAccessUntil && <EarlyBadge until={offer.earlyAccessUntil} />}
           {offer.offerType === 'BUNDLE' && <span className="badge badge-soft">{t('offer.bundle')}</span>}
           {hasSaving && <span className="badge badge-accent">{t('offer.savePercent', { percent: formatPercent(offer.savingsPercent) })}</span>}
           {offer.plusOnly && <span className="badge badge-plus">{t('offer.plusOnly')}</span>}
           <AvailabilityBadge offer={offer} />
         </div>
+        {locked && (
+          <span className="offer-lock" aria-label={t('offer.blocked.EARLY_ACCESS')}>
+            <Lock size={15} aria-hidden="true" />
+            {t('common.plus')}
+          </span>
+        )}
       </div>
       <div className="offer-fav">
         <FavoriteButton offerId={offer.id} favorite={offer.favorite} />
@@ -52,7 +76,6 @@ export function OfferCard({ offer, reason, recommendationRequestId, onOpen }: Of
           </Link>
         </h3>
         <p className="offer-partners">{offer.partners.map((partner) => partner.name).join(' + ')}</p>
-        <p className="offer-subtitle">{offer.subtitle}</p>
         {offer.eventStartsAt && (
           <span className="offer-meta">
             <Calendar size={14} aria-hidden="true" />

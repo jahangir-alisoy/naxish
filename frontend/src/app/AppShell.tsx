@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigation } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Moon, Search, ShoppingBag, Sun } from 'lucide-react';
+import { NotificationBell } from '../features/inbox/NotificationBell';
+import { PlusPill } from '../features/plus/PlusPill';
 import { BrandMark } from '../design-system/components/BrandMark';
 import { commerceApi } from '../shared/api/endpoints';
 import { useAuth } from '../features/auth/AuthProvider';
@@ -20,26 +22,30 @@ export function useCartCount(): number {
   return isActive ? (cart.data?.itemCount ?? 0) : 0;
 }
 
-function ThemeButton() {
+function FooterPreferences() {
   const { t } = useTranslation();
-  const { theme, changeTheme } = useAppearance();
+  const { theme, language, changeTheme, changeLanguage } = useAppearance();
   const dark = theme === 'DARK' || (theme === 'SYSTEM' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const label = dark ? t('common.themeLight') : t('common.themeDark');
   return (
-    <button type="button" className="icon-btn" onClick={() => changeTheme(dark ? 'LIGHT' : 'DARK')} aria-label={`${t('common.theme')}: ${label}`} title={label}>
-      {dark ? <Sun size={20} /> : <Moon size={20} />}
-    </button>
-  );
-}
-
-function LanguageButton() {
-  const { t } = useTranslation();
-  const { language, changeLanguage } = useAppearance();
-  const next = language === 'az' ? 'en' : 'az';
-  return (
-    <button type="button" className="icon-btn language-btn" onClick={() => changeLanguage(next)} aria-label={`${t('common.language')}: ${next.toUpperCase()}`}>
-      {next.toUpperCase()}
-    </button>
+    <div className="footer-prefs">
+      <button type="button" className="footer-pref" onClick={() => changeLanguage(language === 'az' ? 'en' : 'az')} aria-label={t('common.language')}>
+        <span className={language === 'az' ? 'is-on' : undefined}>AZ</span>
+        <span className={language === 'en' ? 'is-on' : undefined}>EN</span>
+      </button>
+      <button
+        type="button"
+        className="footer-pref"
+        onClick={() => changeTheme(dark ? 'LIGHT' : 'DARK')}
+        aria-label={`${t('common.theme')}: ${dark ? t('common.themeLight') : t('common.themeDark')}`}
+      >
+        <span className={dark ? undefined : 'is-on'}>
+          <Sun size={15} aria-hidden="true" />
+        </span>
+        <span className={dark ? 'is-on' : undefined}>
+          <Moon size={15} aria-hidden="true" />
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -69,11 +75,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <MainNav />
           {!SEARCH_PAGES.some((prefix) => location.pathname.startsWith(prefix)) && <LiveSearch className="header-search" />}
           <div className="header-actions">
+            <PlusPill />
+            <NotificationBell />
             <Link to="/explore" className="icon-btn mobile-only" aria-label={t('common.search')}>
               <Search size={20} />
             </Link>
-            <LanguageButton />
-            <ThemeButton />
             <Link to="/cart" className="icon-btn desktop-only" aria-label={`${t('nav.cart')} (${cartCount})`} style={{ position: 'relative' }}>
               <ShoppingBag size={20} />
               {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
@@ -93,20 +99,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" className="app-main" tabIndex={-1}>
         {children}
       </main>
-      <footer className="app-footer">
-        <div className="container stack">
-          <nav className="footer-links" aria-label={t('nav.about')}>
-            <Link to="/about">{t('nav.about')}</Link>
-            <Link to="/how-it-works">{t('nav.howItWorks')}</Link>
-            <Link to="/partners">{t('nav.partners')}</Link>
-            <Link to="/terms">{t('nav.terms')}</Link>
-            <Link to="/privacy-policy">{t('nav.privacyPolicy')}</Link>
-          </nav>
-          <p className="caption tertiary">
-            © {new Date().getFullYear()} {t('common.appName')} · {t('common.tagline')}
-          </p>
-        </div>
-      </footer>
+      {!location.pathname.startsWith('/ai/chat') && (
+        <footer className="app-footer">
+          <div className="container stack">
+            <nav className="footer-links" aria-label={t('nav.about')}>
+              <Link to="/about">{t('nav.about')}</Link>
+              <Link to="/how-it-works">{t('nav.howItWorks')}</Link>
+              <Link to="/terms">{t('nav.terms')}</Link>
+              <Link to="/privacy-policy">{t('nav.privacyPolicy')}</Link>
+            </nav>
+            <FooterPreferences />
+            <p className="caption tertiary">
+              © {new Date().getFullYear()} {t('common.appName')} · {t('common.tagline')}
+            </p>
+          </div>
+        </footer>
+      )}
       <TabBar cartCount={cartCount} />
     </div>
   );

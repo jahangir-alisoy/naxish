@@ -1,4 +1,4 @@
-const KEY = 'buta.referral';
+const KEY = 'naxish.referral';
 
 function normalize(code: string): string | null {
   const cleaned = code.trim().toUpperCase();

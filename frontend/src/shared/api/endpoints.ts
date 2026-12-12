@@ -1,10 +1,17 @@
 import { api } from './client';
 import type {
+  Achievement,
+  AssistantReply,
   Cart,
+  CheckIn,
   Category,
   ClientConfig,
   CurrentUser,
+  Gift,
+  GiftCheckout,
   Home,
+  Inbox,
+  League,
   LedgerEntry,
   LoyaltySummary,
   LoyaltyTask,
@@ -15,15 +22,18 @@ import type {
   Page,
   PartnerDetail,
   PartnerSummary,
+  PaymentStart,
+  PlusCheckout,
   PlusPlan,
-  StripeCheckout,
   Preferences,
   PreferencesUpdate,
+  PromoPreview,
   Quote,
   Recommendations,
   ReferralInfo,
   SessionInfo,
   SignInResponse,
+  SupportTicket,
 } from './types';
 
 export interface OfferQuery {
@@ -58,6 +68,7 @@ function query(params: object): string {
 export const catalogApi = {
   config: () => api<ClientConfig>('/config'),
   home: () => api<Home>('/home'),
+  earlyAccess: () => api<OfferCard[]>('/early-access'),
   categories: () => api<Category[]>('/categories'),
   partners: () => api<PartnerSummary[]>('/partners'),
   partner: (slug: string) => api<PartnerDetail>(`/partners/${encodeURIComponent(slug)}`),
@@ -75,7 +86,7 @@ export const authApi = {
   verify: (email: string, code: string) => api<SignInResponse>('/auth/otp/verify', { method: 'POST', body: { email, code } }),
   register: (body: { email: string; firstName: string; lastName: string; username: string; referralCode?: string }) =>
     api<SignInResponse>('/auth/register', { method: 'POST', body }),
-  guest: (kind: 'CUSTOMER' | 'ADMIN') => api<SignInResponse>('/auth/guest', { method: 'POST', body: { kind } }),
+  guest: () => api<SignInResponse>('/auth/guest', { method: 'POST' }),
   completeProfile: (body: { firstName: string; lastName: string; username: string; referralCode?: string }) =>
     api<CurrentUser>('/auth/complete-profile', { method: 'POST', body }),
   usernameAvailability: (username: string) =>
@@ -106,8 +117,24 @@ export const accountApi = {
   tasks: () => api<LoyaltyTask[]>('/me/loyalty/tasks'),
   referral: () => api<ReferralInfo>('/me/referral'),
   plusPlan: () => api<PlusPlan>('/me/plus'),
-  buyPlus: () => api<PlusPlan>('/me/plus/purchase', { method: 'POST' }),
-  stripePlusCheckout: () => api<StripeCheckout>('/me/plus/stripe-checkout', { method: 'POST' }),
+  plusCheckout: (code?: string) => api<PlusCheckout>('/me/plus/checkout', { method: 'POST', body: { code } }),
+  previewCode: (code: string) => api<PromoPreview>('/me/plus/codes/preview', { method: 'POST', body: { code } }),
+  redeemCode: (code: string) => api<PlusPlan>('/me/plus/codes/redeem', { method: 'POST', body: { code } }),
+  giftCheckout: () => api<GiftCheckout>('/me/plus/gifts/checkout', { method: 'POST' }),
+  gifts: () => api<Gift[]>('/me/plus/gifts'),
+  checkIn: () => api<CheckIn>('/me/check-in'),
+  doCheckIn: () => api<CheckIn>('/me/check-in', { method: 'POST' }),
+  league: () => api<League>('/me/league'),
+  achievements: () => api<Achievement[]>('/me/achievements'),
+  inbox: () => api<Inbox>('/me/notifications'),
+  readAll: () => api<void>('/me/notifications/read', { method: 'POST' }),
+  read: (id: string) => api<void>(`/me/notifications/${id}/read`, { method: 'POST' }),
+  tickets: () => api<SupportTicket[]>('/me/support/tickets'),
+};
+
+export const assistantApi = {
+  ask: (question: string) => api<AssistantReply>('/assistant/ask', { method: 'POST', body: { question } }),
+  suggestions: () => api<string[]>('/assistant/suggestions'),
 };
 
 export const commerceApi = {
@@ -118,10 +145,8 @@ export const commerceApi = {
   removeItem: (itemId: string) => api<Cart>(`/cart/items/${itemId}`, { method: 'DELETE' }),
   quote: (pointsToRedeem: number) => api<Quote>('/checkout/quote', { method: 'POST', body: { pointsToRedeem } }),
   checkout: (pointsToRedeem: number, idempotencyKey: string) =>
-    api<Order>('/checkout', { method: 'POST', body: { pointsToRedeem }, headers: { 'Idempotency-Key': idempotencyKey } }),
-  confirmSandbox: (paymentId: string, outcome: 'SUCCEEDED' | 'FAILED') =>
-    api<Order>(`/payments/${paymentId}/sandbox-confirmation`, { method: 'POST', body: { outcome } }),
-  stripeCheckout: (paymentId: string) => api<StripeCheckout>(`/payments/${paymentId}/stripe-checkout`, { method: 'POST' }),
+    api<PaymentStart>('/checkout', { method: 'POST', body: { pointsToRedeem }, headers: { 'Idempotency-Key': idempotencyKey } }),
+  pay: (orderId: string) => api<PaymentStart>(`/orders/${orderId}/payment`, { method: 'POST' }),
   confirmStripeSession: (sessionId: string) =>
     api<void>(`/payments/stripe/sessions/${encodeURIComponent(sessionId)}/confirmation`, { method: 'POST' }),
   orders: (page = 0) => api<Page<OrderSummary>>(`/orders${query({ page, size: 20 })}`),

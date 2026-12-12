@@ -13,7 +13,7 @@ interface PreferencesContextValue {
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
-const THEME_KEY = 'buta.theme';
+const THEME_KEY = 'naxish.theme';
 
 function readTheme(): ThemeChoice {
   try {

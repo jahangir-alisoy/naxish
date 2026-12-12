@@ -16,11 +16,11 @@ server:
 
 spring:
   application:
-    name: buta
+    name: naxish
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:buta}?sslmode=${DB_SSL_MODE:prefer}
-    username: ${DB_USER:buta}
-    password: ${DB_PASSWORD:buta}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:naxish}?sslmode=${DB_SSL_MODE:prefer}
+    username: ${DB_USER:naxish}
+    password: ${DB_PASSWORD:naxish}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   jpa:
@@ -34,6 +34,7 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     contexts: ${APP_LIQUIBASE_CONTEXTS:default,demo}
+    analytics-enabled: false
   messages:
     basename: messages
     encoding: UTF-8
@@ -42,8 +43,6 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
-    serialization:
-      write-dates-as-timestamps: false
     default-property-inclusion: non_null
   servlet:
     multipart:
@@ -68,28 +67,18 @@ spring:
     virtual:
       enabled: true
 
-springdoc:
-  api-docs:
-    enabled: ${APP_API_DOCS_ENABLED:true}
-    path: /api/v1/docs/openapi
-  swagger-ui:
-    enabled: ${APP_API_DOCS_ENABLED:true}
-    path: /api/v1/docs
-
 app:
   demo-mode: ${APP_DEMO_MODE:true}
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5173}
   allowed-origins: ${APP_ALLOWED_ORIGINS:}
   business-time-zone: Asia/Baku
-  admin-emails: ${APP_ADMIN_EMAILS:admin@buta.test}
   ip-hash-secret: ${APP_IP_HASH_SECRET:dev-only-ip-hash-secret-change-me-0123456789}
   session:
-    cookie-name: ${APP_SESSION_COOKIE_NAME:buta_session}
+    cookie-name: ${APP_SESSION_COOKIE_NAME:naxish_session}
     cookie-secure: ${APP_SESSION_COOKIE_SECURE:false}
     cookie-same-site: ${APP_COOKIE_SAME_SITE:Lax}
     idle-timeout: ${APP_SESSION_IDLE_TIMEOUT:P7D}
     absolute-timeout: ${APP_SESSION_ABSOLUTE_TIMEOUT:P30D}
-    admin-idle-timeout: ${APP_SESSION_ADMIN_IDLE_TIMEOUT:PT12H}
     touch-interval: PT5M
   otp:
     pepper: ${APP_OTP_PEPPER:dev-only-otp-pepper-change-me-0123456789abcdef}
@@ -105,7 +94,7 @@ app:
     lockout-duration: PT30M
   mail:
     provider: smtp
-    from: "Naxış <${MAIL_USERNAME:no-reply@buta.test}>"
+    from: "Naxış <${MAIL_USERNAME:no-reply@naxish.test}>"
     dev-mailbox-enabled: ${APP_DEV_MAILBOX_ENABLED:false}
   payment:
     provider: ${APP_PAYMENT_PROVIDER:sandbox}

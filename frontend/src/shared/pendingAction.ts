@@ -11,7 +11,7 @@ interface StoredAction {
   createdAt: number;
 }
 
-const KEY = 'buta.pendingAction';
+const KEY = 'naxish.pendingAction';
 const MAX_AGE_MS = 30 * 60 * 1000;
 
 export function savePendingAction(action: PendingAction, returnTo: string) {
@@ -38,13 +38,5 @@ export function takePendingAction(): StoredAction | null {
     return valid ? { ...parsed, returnTo: safeReturnTo(parsed.returnTo) } : null;
   } catch {
     return null;
-  }
-}
-
-export function hasPendingAction(): boolean {
-  try {
-    return sessionStorage.getItem(KEY) !== null;
-  } catch {
-    return false;
   }
 }

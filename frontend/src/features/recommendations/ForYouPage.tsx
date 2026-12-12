@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
-import { accountApi, catalogApi } from '../../shared/api/endpoints';
+import { ArrowUp, Crown, Sparkles } from 'lucide-react';
+import { accountApi, assistantApi, catalogApi } from '../../shared/api/endpoints';
 import { CardGridSkeleton, EmptyState, ErrorState, errorMessage } from '../../design-system/components/States';
 import { useToast } from '../../design-system/components/Toast';
 import { useAuth } from '../auth/AuthProvider';
 import { preferencesUpdate } from '../account/preferencesUpdate';
 import { RecommendedOffers } from '../catalog/OfferCollection';
+import { AiOrb } from '../assistant/AiOrb';
 
 function ConsentPrompt() {
   const { t } = useTranslation();
@@ -32,16 +33,14 @@ function ConsentPrompt() {
   };
 
   return (
-    <section className="feature-band" style={{ marginBottom: 24 }}>
-      <div className="stack">
-        <h2 className="section-title">{t('forYou.consentTitle')}</h2>
-        <p className="muted small">{t('forYou.consentText')}</p>
-      </div>
-      <div className="row wrap">
-        <button type="button" className="btn btn-primary" onClick={() => decide(true)} disabled={busy}>
+    <section className="ai-consent">
+      <Sparkles size={20} aria-hidden="true" />
+      <strong>{t('forYou.consentTitle')}</strong>
+      <div className="row">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => decide(true)} disabled={busy}>
           {t('forYou.enable')}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => decide(false)} disabled={busy}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide(false)} disabled={busy}>
           {t('forYou.notNow')}
         </button>
       </div>
@@ -49,52 +48,67 @@ function ConsentPrompt() {
   );
 }
 
+function AskBar() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const suggestions = useQuery({ queryKey: ['assistant', 'suggestions'], queryFn: assistantApi.suggestions, staleTime: 5 * 60_000 });
+  return (
+    <div className="ask">
+      <Link to="/ai/chat" className="ask-bar">
+        <span>{t('assistant.placeholder')}</span>
+        <span className="ask-send" aria-hidden="true">
+          <ArrowUp size={18} strokeWidth={2.6} />
+        </span>
+      </Link>
+      {suggestions.data && suggestions.data.length > 0 && (
+        <div className="chip-scroller ask-chips">
+          {suggestions.data.slice(0, 4).map((question) => (
+            <button key={question} type="button" className="chip" onClick={() => navigate(`/ai/chat?q=${encodeURIComponent(question)}`)}>
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ForYouPage() {
   const { t } = useTranslation();
   const { user, isActive, isPlus } = useAuth();
   const recommendations = useQuery({
-    queryKey: ['recommendations', 'FOR_YOU', user?.id ?? 'anonymous'],
+    queryKey: ['recommendations', 'FOR_YOU', user?.id ?? 'anonymous', isPlus],
     queryFn: () => catalogApi.recommendations('FOR_YOU', 24),
   });
+  const personalized = recommendations.data?.personalized === true;
 
   return (
-    <div className="container page">
-      <header className="page-header">
-        <h1 className="page-title">{t('forYou.title')}</h1>
-        <p className="muted">{t('forYou.subtitle')}</p>
-      </header>
-      {!user && (
-        <div className="alert alert-info" style={{ marginBottom: 24 }}>
-          <Sparkles size={18} aria-hidden="true" />
-          <span>
-            {t('forYou.plusText')}{' '}
-            <Link to="/auth?returnTo=%2Ffor-you" className="section-link">
-              {t('common.signIn')}
-            </Link>
-          </span>
-        </div>
-      )}
-      {isActive && !isPlus && (
-        <div className="alert alert-info" style={{ marginBottom: 24 }}>
-          <Sparkles size={18} aria-hidden="true" />
-          <span>
-            {t('forYou.plusText')}{' '}
-            <Link to="/rewards" className="section-link">
-              {t('offer.getPlus')}
-            </Link>
-          </span>
-        </div>
-      )}
+    <div className="container page ai-page">
+      <section className="ai-hero">
+        <span className="ai-hero-aurora" aria-hidden="true" />
+        <AiOrb size={84} />
+        <h1 className="ai-title">{t('assistant.name')}</h1>
+        <AskBar />
+      </section>
       {isActive && isPlus && user && !user.personalizationDecided && <ConsentPrompt />}
-      {recommendations.data && !recommendations.data.personalized && recommendations.data.items.length > 0 && (
-        <p className="small muted" style={{ marginBottom: 16 }}>
-          {t('forYou.popularFallback')}
-        </p>
-      )}
-      {recommendations.isLoading && <CardGridSkeleton />}
-      {recommendations.isError && <ErrorState error={recommendations.error} onRetry={() => recommendations.refetch()} />}
-      {recommendations.data && recommendations.data.items.length === 0 && <EmptyState title={t('explore.empty')} />}
-      {recommendations.data && recommendations.data.items.length > 0 && <RecommendedOffers data={recommendations.data} layout="grid" />}
+      <section className="section">
+        <div className="section-header">
+          <h2 className="section-title row" style={{ gap: 8 }}>
+            {personalized ? t('forYou.title') : t('forYou.popularFallback')}
+            {personalized && <span className="ai-chip">AI</span>}
+          </h2>
+          {!isPlus && (
+            <Link to={user ? '/plus' : '/auth?returnTo=%2Fai'} className="ai-unlock">
+              <Crown size={14} aria-hidden="true" />
+              {user ? t('forYou.unlock') : t('common.signIn')}
+            </Link>
+          )}
+        </div>
+        {recommendations.isLoading && <CardGridSkeleton count={4} />}
+        {recommendations.isError && <ErrorState error={recommendations.error} onRetry={() => recommendations.refetch()} />}
+        {recommendations.data && recommendations.data.items.length === 0 && <EmptyState title={t('explore.empty')} />}
+        {recommendations.data && recommendations.data.items.length > 0 && <RecommendedOffers data={recommendations.data} layout="grid" />}
+      </section>
     </div>
   );
 }

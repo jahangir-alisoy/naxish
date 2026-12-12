@@ -80,6 +80,7 @@
     radial-gradient(900px 420px at -10% 10%, rgba(232, 163, 61, 0.16), transparent 60%);
   --lg-fill: rgba(255, 255, 255, 0.46);
   --lg-fill-strong: rgba(255, 255, 255, 0.86);
+  --lg-lens-fill: rgba(255, 255, 255, 0.22);
   --lg-border: rgba(14, 17, 22, 0.07);
   --lg-sheen: radial-gradient(140% 110% at 50% -30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 64%);
   --lg-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.45),
@@ -137,6 +138,7 @@
     radial-gradient(900px 420px at -10% 10%, rgba(242, 181, 90, 0.12), transparent 60%);
   --lg-fill: rgba(255, 255, 255, 0.07);
   --lg-fill-strong: rgba(255, 255, 255, 0.15);
+  --lg-lens-fill: rgba(255, 255, 255, 0.06);
   --lg-border: rgba(255, 255, 255, 0.1);
   --lg-sheen: radial-gradient(140% 110% at 50% -30%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 64%);
   --lg-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.24), inset 0 -1px 0.5px rgba(255, 255, 255, 0.07),

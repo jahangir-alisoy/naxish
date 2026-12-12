@@ -1,10 +1,10 @@
 (function () {
   try {
-    var stored = localStorage.getItem('buta.theme');
+    var stored = localStorage.getItem('naxish.theme');
     var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var theme = stored === 'LIGHT' ? 'light' : stored === 'DARK' ? 'dark' : prefersDark ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
-    var locale = localStorage.getItem('buta.locale');
+    var locale = localStorage.getItem('naxish.locale');
     if (locale === 'en' || locale === 'az') {
       document.documentElement.setAttribute('lang', locale);
     }

@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../features/auth/AuthProvider';
 import { PageLoader } from './PageLoader';
-import NotFoundPage from '../features/info/NotFoundPage';
 
 export function RequireActive() {
   const { user, loading } = useAuth();
@@ -17,16 +16,4 @@ export function RequireActive() {
     return <Navigate to={`/auth/complete-profile?returnTo=${returnTo}`} replace />;
   }
   return <Outlet />;
-}
-
-export function RequireAdmin() {
-  const { user, loading, isAdmin } = useAuth();
-  const location = useLocation();
-  if (loading) {
-    return <PageLoader />;
-  }
-  if (!user) {
-    return <Navigate to={`/auth?returnTo=${encodeURIComponent(location.pathname)}`} replace />;
-  }
-  return isAdmin ? <Outlet /> : <NotFoundPage />;
 }

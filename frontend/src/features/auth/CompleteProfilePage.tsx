@@ -75,10 +75,7 @@ export default function CompleteProfilePage() {
   return (
     <div className="container auth-shell">
       <form className="auth-card card glass stack" onSubmit={submit} noValidate>
-        <div className="stack" style={{ gap: 6 }}>
-          <h1 className="section-title">{t('auth.completeTitle')}</h1>
-          <p className="muted small">{t('auth.completeSubtitle')}</p>
-        </div>
+        <h1 className="section-title">{t('auth.completeTitle')}</h1>
         {error && errors.length === 0 && (
           <p className="alert alert-danger" role="alert">
             {error}

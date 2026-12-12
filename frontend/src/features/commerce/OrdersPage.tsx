@@ -43,8 +43,7 @@ export default function OrdersPage() {
               <div className="stack" style={{ gap: 2, minWidth: 0 }}>
                 <strong>{order.firstItemTitle ?? t('orders.orderNumber', { number: order.orderNumber })}</strong>
                 <span className="caption tertiary">
-                  {t('orders.orderNumber', { number: order.orderNumber })} · {t('orders.placedOn', { date: formatDate(order.createdAt) })} ·{' '}
-                  {t('orders.items', { count: order.itemCount })}
+                  {order.orderNumber} · {formatDate(order.createdAt)}
                 </span>
               </div>
               <div className="stack" style={{ gap: 4, marginLeft: 'auto', alignItems: 'flex-end' }}>
