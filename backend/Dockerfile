@@ -1,6 +1,6 @@
 FROM eclipse-temurin:27-jdk-alpine AS build
 WORKDIR /workspace
-COPY gradlew settings.gradle build.gradle ./
+COPY gradlew settings.gradle build.gradle lombok.config ./
 COPY gradle gradle
 RUN chmod +x gradlew && ./gradlew --no-daemon -q dependencies > /dev/null
 COPY src src
