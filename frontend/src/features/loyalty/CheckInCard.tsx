@@ -79,7 +79,7 @@ export function CheckInCard() {
         </button>
       ) : (
         <button type="button" className="btn btn-primary btn-lg btn-block checkin-cta" onClick={claim} disabled={busy}>
-          {t('rewards.claim', { points: next })}
+          {t('rewards.claim')}
         </button>
       )}
     </section>

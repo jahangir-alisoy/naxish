@@ -426,7 +426,7 @@
     "checkedIn": "+{{points}} points!",
     "dayPoints": "Day {{day}}: +{{points}}",
     "tomorrow": "Tomorrow +{{points}}",
-    "claim": "Check in · +{{points}}",
+    "claim": "Check in",
     "achievements": "Achievements"
   },
   "achievements": {

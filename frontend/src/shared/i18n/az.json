@@ -425,7 +425,7 @@
     "checkedIn": "+{{points}} xal!",
     "dayPoints": "Gün {{day}}: +{{points}}",
     "tomorrow": "Sabah +{{points}}",
-    "claim": "Check-in et · +{{points}}",
+    "claim": "Check-in et",
     "achievements": "Nailiyyətlər"
   },
   "achievements": {
